@@ -9,7 +9,7 @@
     content="width=device-width, initial-scale=1.0"
   >
 
-  <title>Budget Tracker OSIS 2026/2027</title>
+  <title>Budget Tracker OSIS</title>
 
   <link
     rel="icon"
@@ -48,6 +48,11 @@
         <p>
           Pencatatan Pemasukan & Pengeluaran
         </p>
+      </div>
+
+      <div class="period-selection">
+        <label for="periodSelect">Periode OSIS</label>
+        <select id="periodSelect" aria-label="Pilih periode OSIS"></select>
       </div>
 
     </div>
@@ -100,8 +105,13 @@
               <label for="defaultInputName">Nama penginput otomatis</label>
               <input type="text" id="defaultInputName" maxlength="100" placeholder="Bendahara OSIS">
               <button type="button" class="btn-secondary" id="btnSaveInputName">Simpan nama</button>
-              <button type="button" class="btn-secondary create-period-button" id="btnCreatePeriod">Buat periode terbaru</button>
+              <button type="button" class="btn-secondary create-period-button" id="btnCreatePeriod">Buat periode OSIS berikutnya</button>
               <button type="button" class="btn-secondary undo-period-button" id="btnUndoPeriod" hidden>Undo periode terbaru</button>
+              <div class="period-recovery-controls" id="periodRecoveryControls" hidden>
+                <label for="periodRecoverySelect">Cadangan periode yang dapat dipulihkan</label>
+                <select id="periodRecoverySelect"></select>
+                <button type="button" class="btn-secondary" id="btnRestorePeriod">Pulihkan cadangan</button>
+              </div>
               <p class="settings-note" id="settingsStatus" role="status" aria-live="polite"></p>
             </div>
           </div>
@@ -111,7 +121,7 @@
         <section class="summary-section" id="reportOverview" aria-label="Ringkasan keuangan">
           <div class="summary-heading">
           <div>
-            <p class="eyebrow">Ringkasan seluruh periode</p>
+            <p class="eyebrow">Ringkasan periode terpilih</p>
             <h2>Laporan Keuangan</h2>
           </div>
           <span id="summaryStatus" class="summary-status">Memuat...</span>
@@ -121,19 +131,19 @@
           <article class="summary-card summary-card-balance">
             <span class="summary-label">Sisa uang kas</span>
             <strong id="totalSaldo" class="summary-value-loading" aria-label="Memuat sisa uang kas"></strong>
-            <small>Akumulasi pemasukan dikurangi pengeluaran</small>
+            <small>Akumulasi periode terpilih</small>
           </article>
 
           <article class="summary-card">
             <span class="summary-label">Total pemasukan</span>
             <strong id="totalPemasukan" class="summary-value-loading" aria-label="Memuat total pemasukan"></strong>
-            <small>Seluruh periode yang tercatat</small>
+            <small>Periode terpilih</small>
           </article>
 
           <article class="summary-card">
             <span class="summary-label">Total pengeluaran</span>
             <strong id="totalPengeluaran" class="summary-value-loading" aria-label="Memuat total pengeluaran"></strong>
-            <small>Seluruh periode yang tercatat</small>
+            <small>Periode terpilih</small>
           </article>
         </div>
 

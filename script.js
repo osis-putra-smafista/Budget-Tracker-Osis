@@ -109,10 +109,19 @@ const reportRiwayatBody =
 const reportLoadingRiwayat =
   document.getElementById('reportLoadingRiwayat');
 
+const periodSelect =
+  document.getElementById('periodSelect');
+const periodRecoverySelect =
+  document.getElementById('periodRecoverySelect');
 
 let rowYangAkanDihapus = null;
+let periodYangAkanDihapus = '';
 let transaksiRingkasan = [];
 let daftarBulan = [];
+let daftarPeriode = [];
+let selectedPeriod = '';
+let undoablePeriod = '';
+let periodViewRequestId = 0;
 let passwordKelola = '';
 let ringkasanDimuat = false;
 let namaPenginputDefault = DEFAULT_INPUT_NAME;
@@ -128,11 +137,7 @@ document.addEventListener(
   function() {
 
     loadLocalSettings();
-    updatePeriodLabel();
-    loadMonths();
-
-    loadRingkasan();
-
+    loadPeriods();
     setTanggalHariIni();
     applyDefaultInputName();
 
@@ -192,12 +197,25 @@ function updateThemeButton() {
     isDark ? 'Gunakan mode terang' : 'Aktifkan mode gelap';
 }
 
-function updatePeriodLabel() {
-  const year = new Date().getFullYear();
-  const period = year + '/' + (year + 1);
-  document.getElementById('periodLabel').textContent = period;
-  document.title = 'Budget Tracker OSIS ' + period;
+function updatePeriodLabel(period) {
+  const label = period || selectedPeriod || 'Periode OSIS';
+  document.getElementById('periodLabel').textContent = label;
+  document.title = 'Budget Tracker OSIS ' + label;
 }
+
+periodSelect.addEventListener('change', function() {
+  if (
+    riwayatBody.querySelector('[data-edit-field]') &&
+    !window.confirm('Perubahan edit yang belum disimpan akan dibuang. Lanjutkan ganti periode?')
+  ) {
+    periodSelect.value = selectedPeriod;
+    return;
+  }
+
+  selectedPeriod = periodSelect.value;
+  updatePeriodLabel(selectedPeriod);
+  loadCurrentPeriodData();
+});
 
 function getCurrentMonthLabel() {
   const now = new Date();
@@ -257,10 +275,29 @@ document.getElementById('btnUndoPeriod').addEventListener('click', function() {
   requestPeriodAction('undo');
 });
 
+document.getElementById('btnRestorePeriod').addEventListener('click', function() {
+  requestPeriodAction('restore');
+});
+
 function requestPeriodAction(action) {
+  if (action === 'undo' && !undoablePeriod) {
+    setSettingsStatus('Tidak ada periode OSIS kosong yang aman untuk di-undo.');
+    return;
+  }
+  if (action === 'restore' && !periodRecoverySelect.value) {
+    setSettingsStatus('Pilih cadangan periode yang akan dipulihkan.');
+    return;
+  }
+
+  const nextPeriod = getNextPeriodLabel();
+  const selectedBackup = periodRecoverySelect.selectedOptions[0];
   const message = action === 'create'
-    ? 'Buat template untuk bulan terbaru sekarang? Bulan yang sudah ada tidak akan diduplikasi. Undo hanya tersedia jika isi blok belum berubah.'
-    : 'Undo hanya akan menghapus blok periode terbaru jika nilai, rumus, dan strukturnya masih sama seperti saat dibuat. Periksa kembali bahwa periode tersebut belum dipakai. Lanjutkan?';
+    ? 'Buat tab periode OSIS ' + nextPeriod + ' sekarang? Tab periode lama dan catatannya tetap disimpan. Bulan ' + getCurrentMonthLabel() + ' dibuat lebih dulu; bulan berikutnya muncul otomatis saat waktunya tiba.'
+    : action === 'undo'
+      ? 'Undo akan memindahkan periode OSIS ' + undoablePeriod +
+        ' ke cadangan tersembunyi, bukan menghapusnya permanen. Undo hanya tersedia jika isi tab masih sama seperti saat dibuat. Lanjutkan?'
+      : 'Pulihkan ' + selectedBackup.textContent +
+        ' sebagai tab periode yang dapat dibuka kembali? Isi catatan tidak akan diubah.';
   if (!window.confirm(message)) {
     return;
   }
@@ -275,43 +312,130 @@ function requestPeriodAction(action) {
   executePeriodAction(action);
 }
 
-function updateUndoPeriodButton(months) {
+function updateUndoPeriodButton(periodLabel) {
   const button = document.getElementById('btnUndoPeriod');
-  const undoMonths = Array.isArray(months) ? months : [];
-  button.hidden = undoMonths.length === 0;
-  button.textContent = undoMonths.length
-    ? 'Undo ' + undoMonths.join(', ')
+  undoablePeriod = typeof periodLabel === 'string' ? periodLabel : '';
+  button.hidden = !undoablePeriod;
+  button.textContent = undoablePeriod
+    ? 'Undo periode ' + undoablePeriod
     : 'Undo periode terbaru';
 }
 
-async function refreshPeriodViews() {
-  const monthsLoaded = await loadMonths(true);
-  const summaryLoaded = await loadRingkasan();
-  updatePeriodLabel();
-  return monthsLoaded && summaryLoaded;
+function updatePeriodRecoveryOptions(recoveryPeriods) {
+  const controls = document.getElementById('periodRecoveryControls');
+  const backups = Array.isArray(recoveryPeriods) ? recoveryPeriods : [];
+  periodRecoverySelect.replaceChildren();
+  backups.forEach(function(backup) {
+    periodRecoverySelect.add(
+      new Option(backup.label, backup.backupSheetName)
+    );
+  });
+  controls.hidden = backups.length === 0;
+  document.getElementById('btnRestorePeriod').disabled = backups.length === 0;
+}
+
+function getNextPeriodLabel() {
+  const latest = daftarPeriode[daftarPeriode.length - 1] || '';
+  if (typeof latest !== 'string') {
+    return 'berikutnya';
+  }
+  const match = latest.match(/^(\d{4})\/(\d{4})$/);
+  return match
+    ? (Number(match[1]) + 1) + '/' + (Number(match[2]) + 1)
+    : 'berikutnya';
+}
+
+async function loadPeriods(preferredPeriod, silent) {
+  periodViewRequestId += 1;
+  try {
+    const response = await fetch(API_URL + '?action=periods');
+    const result = await bacaResponseJSON(response);
+    if (!result.success || !Array.isArray(result.data) || !result.data.length) {
+      throw new Error(result.message || 'Daftar periode OSIS tidak valid.');
+    }
+
+    daftarPeriode = result.data;
+    updatePeriodRecoveryOptions(result.recoveryPeriods);
+    document.getElementById('btnCreatePeriod').textContent =
+      'Buat periode ' + getNextPeriodLabel();
+    periodSelect.replaceChildren();
+    daftarPeriode.forEach(function(period) {
+      periodSelect.add(new Option(period, period));
+    });
+
+    const period = preferredPeriod && daftarPeriode.indexOf(preferredPeriod) !== -1
+      ? preferredPeriod
+      : result.defaultPeriod || daftarPeriode[daftarPeriode.length - 1];
+    selectedPeriod = period;
+    if (daftarPeriode.indexOf(selectedPeriod) === -1) {
+      throw new Error('Periode aktif dari server tidak tersedia.');
+    }
+    periodSelect.value = selectedPeriod;
+    updatePeriodLabel(selectedPeriod);
+
+    const synchronized = await loadCurrentPeriodData(true);
+    if (!synchronized && !silent) {
+      document.getElementById('summaryStatus').textContent =
+        'Gagal menyinkronkan data periode';
+      alert('Sebagian data periode gagal dimuat. Periksa koneksi, lalu muat ulang halaman.');
+    }
+    return synchronized;
+  } catch (error) {
+    console.error(error);
+    if (!silent) {
+      document.getElementById('summaryStatus').textContent =
+        'Gagal memuat periode OSIS';
+      alert('Gagal mengambil daftar periode OSIS: ' + error.message);
+    }
+    return false;
+  }
+}
+
+async function refreshPeriodViews(preferredPeriod) {
+  return loadPeriods(preferredPeriod, true);
+}
+
+async function loadCurrentPeriodData(silent) {
+  const requestId = ++periodViewRequestId;
+  const period = selectedPeriod;
+  const results = await Promise.all([
+    loadMonths(silent, period, requestId),
+    loadRingkasan(period, requestId)
+  ]);
+  return requestId !== periodViewRequestId || results.every(Boolean);
 }
 
 async function executePeriodAction(action) {
   const createButton = document.getElementById('btnCreatePeriod');
   const undoButton = document.getElementById('btnUndoPeriod');
+  const restoreButton = document.getElementById('btnRestorePeriod');
   createButton.disabled = true;
   undoButton.disabled = true;
+  restoreButton.disabled = true;
   let serverConfirmed = false;
   setSettingsStatus(
     action === 'create'
-      ? 'Memastikan periode terbaru di Google Sheets...'
-      : 'Memeriksa periode yang dapat di-undo...'
+      ? 'Membuat tab periode OSIS baru...'
+      : action === 'undo'
+        ? 'Memeriksa keamanan periode OSIS...'
+        : 'Memulihkan tab periode dari cadangan...'
   );
 
   try {
+    const actionName = action === 'create'
+      ? 'buatPeriodeTerbaru'
+      : action === 'undo'
+        ? 'undoPeriodeTerbaru'
+        : 'pulihkanPeriodeUndo';
     const response = await fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({
-        action: action === 'create'
-          ? 'buatPeriodeTerbaru'
-          : 'undoPeriodeTerbaru',
-        password: passwordKelola
+        action: actionName,
+        password: passwordKelola,
+        backupSheetName: action === 'restore'
+          ? periodRecoverySelect.value
+          : undefined
       })
     });
     const result = await bacaResponseJSON(response);
@@ -320,13 +444,14 @@ async function executePeriodAction(action) {
         result.message ||
         (action === 'create'
           ? 'Gagal membuat periode terbaru.'
-          : 'Gagal melakukan undo periode.')
+          : action === 'undo'
+            ? 'Gagal melakukan undo periode.'
+            : 'Gagal memulihkan periode dari cadangan.')
       );
     }
 
     serverConfirmed = true;
-    updateUndoPeriodButton(result.undoMonths);
-    const synchronized = await refreshPeriodViews();
+    const synchronized = await refreshPeriodViews(result.period);
     if (!synchronized) {
       setSettingsStatus(
         'Server mengonfirmasi tindakan, tetapi tampilan gagal disinkronkan. Muat ulang halaman sebelum tindakan berikutnya.'
@@ -354,6 +479,7 @@ async function executePeriodAction(action) {
   } finally {
     createButton.disabled = false;
     undoButton.disabled = false;
+    restoreButton.disabled = periodRecoverySelect.options.length === 0;
   }
 }
 
@@ -362,19 +488,23 @@ async function executePeriodAction(action) {
    AMBIL DAFTAR BULAN
 ========================================= */
 
-async function loadMonths(silent) {
+async function loadMonths(silent, period, requestId) {
 
   try {
 
     const response =
       await fetch(
         API_URL +
-        '?action=months'
+        '?action=months&period=' +
+        encodeURIComponent(period)
       );
 
     const result =
       await bacaResponseJSON(response);
 
+    if (requestId !== periodViewRequestId || period !== selectedPeriod) {
+      return true;
+    }
 
     if (!result.success) {
       throw new Error(
@@ -414,7 +544,7 @@ async function loadMonths(silent) {
     );
 
     daftarBulan = result.data;
-    updateUndoPeriodButton(result.undoMonths);
+    updateUndoPeriodButton(result.undoPeriod);
     pilihBulanSekarang();
     if (ringkasanDimuat) {
       renderFinancialReport();
@@ -425,6 +555,9 @@ async function loadMonths(silent) {
 
   catch (error) {
 
+    if (requestId !== periodViewRequestId || period !== selectedPeriod) {
+      return true;
+    }
     console.error(error);
 
     if (!silent) {
@@ -444,7 +577,7 @@ async function loadMonths(silent) {
    LOAD RINGKASAN SELURUH PERIODE
 ========================================= */
 
-async function loadRingkasan() {
+async function loadRingkasan(period, requestId) {
 
   const summaryStatus =
     document.getElementById('summaryStatus');
@@ -458,11 +591,16 @@ async function loadRingkasan() {
 
     const response =
       await fetch(
-        API_URL + '?action=ringkasan'
+        API_URL + '?action=ringkasan&period=' +
+        encodeURIComponent(period)
       );
 
     const result =
       await bacaResponseJSON(response);
+
+    if (requestId !== periodViewRequestId || period !== selectedPeriod) {
+      return true;
+    }
 
     if (!result.success) {
       throw new Error(result.message);
@@ -471,7 +609,7 @@ async function loadRingkasan() {
     const summary = result.data;
     transaksiRingkasan = summary.transaksi;
     ringkasanDimuat = true;
-    updateUndoPeriodButton(summary.undoMonths);
+    updateUndoPeriodButton(summary.undoPeriod);
 
     document.getElementById('totalSaldo').textContent =
       formatRupiah(summary.totalSaldo);
@@ -498,6 +636,9 @@ async function loadRingkasan() {
 
   } catch (error) {
 
+    if (requestId !== periodViewRequestId || period !== selectedPeriod) {
+      return true;
+    }
     console.error(error);
     setSummaryLoading(false);
     setTransactionsLoading(false);
@@ -536,6 +677,7 @@ function renderReportTransactions(transaksi) {
   filteredTransactions.forEach(function(item) {
     const tr = document.createElement('tr');
     tr.dataset.row = item.row;
+    tr.dataset.period = selectedPeriod;
     const badgeClass =
       item.jenis === 'Pemasukan'
         ? 'badge-pemasukan'
@@ -914,6 +1056,7 @@ async function saveRowEdit(row, button) {
   const data = {
     action: 'edit',
     password: passwordKelola,
+    period: row.dataset.period || selectedPeriod,
     row: Number(row.dataset.row)
   };
   inputs.forEach(function(input) {
@@ -933,8 +1076,7 @@ async function saveRowEdit(row, button) {
       throw new Error(result.message || 'Gagal memperbarui transaksi.');
     }
 
-    await loadMonths();
-    await loadRingkasan();
+    await loadCurrentPeriodData();
     tampilkanSuccessPopup(result.message || 'Transaksi berhasil diperbarui.');
   } catch (error) {
     console.error(error);
@@ -1000,6 +1142,7 @@ form.addEventListener(
 
       action: 'tambah',
       password: passwordKelola,
+      period: selectedPeriod,
 
       bulan:
         document
@@ -1090,7 +1233,7 @@ form.addEventListener(
       pilihBulanSekarang();
 
 
-      await loadRingkasan();
+      await loadCurrentPeriodData();
 
 
       tampilkanSuccessPopup(
@@ -1575,6 +1718,7 @@ function konfirmasiHapus(row) {
 
   rowYangAkanDihapus =
     row;
+  periodYangAkanDihapus = selectedPeriod;
 
 
   document
@@ -1603,6 +1747,7 @@ document
 
       rowYangAkanDihapus =
         null;
+      periodYangAkanDihapus = '';
 
     }
   );
@@ -1661,6 +1806,7 @@ document
 
                   action: 'hapus',
                   password: passwordKelola,
+                  period: periodYangAkanDihapus,
 
                   row:
                     Number(rowYangAkanDihapus)
@@ -1684,7 +1830,7 @@ document
         }
 
 
-        await loadRingkasan();
+        await loadCurrentPeriodData();
 
 
         tampilkanSuccessPopup(
@@ -1695,6 +1841,7 @@ document
 
         rowYangAkanDihapus =
           null;
+        periodYangAkanDihapus = '';
 
       }
 

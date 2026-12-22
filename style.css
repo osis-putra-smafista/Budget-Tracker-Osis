@@ -212,6 +212,30 @@ body {
 
 }
 
+.period-selection {
+  display: grid;
+  gap: 4px;
+  min-width: 190px;
+  margin-left: auto;
+}
+
+.period-selection label {
+  color: #d9edf8;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.period-selection select {
+  width: 100%;
+  min-height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 9px;
+  padding: 8px 10px;
+  background: #fff;
+  color: #172033;
+  font: inherit;
+}
+
 
 /* =========================
    CONTAINER
@@ -327,6 +351,17 @@ body {
   padding: 9px;
   font-size: 12px;
   white-space: normal;
+}
+
+.period-recovery-controls {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 9px;
+}
+
+.period-recovery-controls[hidden] {
+  display: none;
 }
 
 .theme-toggle {
@@ -1282,6 +1317,15 @@ td [data-edit-field] {
 ========================= */
 
 @media (max-width: 700px) {
+
+  .header-content {
+    flex-wrap: wrap;
+  }
+
+  .period-selection {
+    width: calc(100% - 98px);
+    margin-left: 83px;
+  }
 
   .report-layout {
     grid-template-columns: minmax(0, 1fr);

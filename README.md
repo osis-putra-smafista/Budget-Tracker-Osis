@@ -6,7 +6,7 @@
 
 ### Sistem Pencatatan & Monitoring Keuangan OSIS
 
-**Periode Kepengurusan 2026/2027**
+**Periode awal kepengurusan 2026/2027**
 
 <br>
 
@@ -47,7 +47,8 @@
 
 **Budget Tracker OSIS** adalah aplikasi berbasis web yang dirancang untuk membantu pengurus **OSIS SMA Al-Fityan School Tangerang** dalam mencatat dan memantau kondisi keuangan organisasi.
 
-Aplikasi ini digunakan untuk mencatat seluruh transaksi **pemasukan dan pengeluaran** selama periode kepengurusan **2026/2027**.
+Aplikasi ini digunakan untuk mencatat transaksi **pemasukan dan pengeluaran**
+per periode kepengurusan OSIS, sambil menyimpan arsip periode sebelumnya.
 
 Berbeda dengan pencatatan manual menggunakan spreadsheet, sistem ini menyediakan antarmuka berbasis web sehingga pengurus dapat melakukan pencatatan transaksi dengan lebih mudah, terstruktur, dan terpusat.
 
@@ -91,7 +92,7 @@ Project ini dibuat untuk:
 | 📋 Riwayat Transaksi  | Menampilkan transaksi pada area pengelolaan |
 | ☁️ Cloud Database     | Data disimpan di Google Sheets              |
 | ⚙️ Pengaturan         | Tema dan nama penginput disimpan di localStorage |
-| 📅 Periode Otomatis   | Konfirmasi pembuatan dan undo aman untuk periode kosong |
+| 📅 Periode OSIS       | Tab terpisah, arsip dapat dibuka, dan bulan berjalan dibuat otomatis |
 | 📱 Responsive Design  | Mendukung desktop dan mobile                |
 | ⚡ Real-Time Update    | Riwayat diperbarui setelah transaksi        |
 
@@ -99,17 +100,24 @@ Area **Kelola Data** meminta password sebelum dapat dibuka. Proxy API juga
 memverifikasi password untuk setiap permintaan perubahan, sehingga kontrolnya
 tidak hanya bergantung pada tampilan browser.
 
-Riwayat transaksi dapat diedit langsung pada barisnya. Daftar bulan diperoleh
-dari judul bulan di Google Sheets; Apps Script akan membuat bulan berjalan
-berdasarkan blok template terakhir jika belum tersedia. Tombol **Buat periode
-terbaru** memakai otorisasi Kelola Data yang sama. Pengaturan tema dan nama
-penginput otomatis hanya tersimpan di localStorage perangkat/browser pengguna.
-Undo hanya tersedia untuk blok bulan yang baru dibuat dan masih sama persis
-dengan snapshot nilai serta rumus awal, termasuk kolom tambahan. Apps Script
-memeriksa ulang snapshot di bawah Script Lock sebelum menghapus baris; perubahan
-apa pun membuat Undo ditolak. Jika respons jaringan tidak memastikan hasil
-aksi, website mencoba memuat ulang keadaan dari server dan memperingatkan
-pengguna agar tidak mengulanginya sebelum memeriksa Google Sheets.
+Riwayat transaksi dapat diedit langsung pada barisnya. Setiap periode OSIS
+disimpan pada tab Google Sheets terpisah; pemilih periode di header membuka
+arsip lama tanpa mencampur ringkasan atau transaksi. Pada penggunaan pertama,
+tab yang sudah ada bernama `Keuangan` dipetakan sebagai periode `2026/2027`.
+Tombol **Buat periode OSIS berikutnya** mempertahankan tab lama, membuat tab
+baru (contoh: `Keuangan 2027-2028`) dengan template, lalu memilih periode baru.
+Tab baru hanya berisi bulan kalender saat tombol ditekan; bulan berikutnya
+dibuat otomatis ketika waktunya tiba. Jangan mengganti nama tab periode secara
+manual. Pengaturan tema dan nama penginput otomatis hanya tersimpan di
+localStorage perangkat/browser pengguna.
+
+Undo hanya tersedia untuk tab periode terbaru yang nilai, rumus, dan strukturnya
+masih sama persis dengan snapshot saat tab dibuat. Perubahan apa pun membuat
+Undo ditolak. Undo memindahkan tab ke cadangan tersembunyi, bukan menghapusnya;
+cadangan dapat dipulihkan dari Pengaturan. Jika respons jaringan tidak
+memastikan hasil aksi, website memuat ulang daftar periode dan memperingatkan
+pengguna agar memeriksa hasilnya sebelum mencoba lagi. Respons baca dari
+periode lama yang datang terlambat diabaikan setelah pengguna berpindah periode.
 
 ---
 
