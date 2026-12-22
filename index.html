@@ -420,7 +420,33 @@
         <section class="settings-group" aria-labelledby="settingsAppearanceTitle">
           <h3 id="settingsAppearanceTitle">Tampilan</h3>
           <p class="settings-description">Pilih tema yang nyaman. Pengaturan ini hanya tersimpan di perangkat ini.</p>
-          <button type="button" class="btn-secondary theme-toggle" id="btnThemeToggle">Aktifkan mode gelap</button>
+          <button
+            type="button"
+            class="theme-switch"
+            id="btnThemeToggle"
+            role="switch"
+            aria-label="Mode gelap"
+            aria-checked="false"
+          >
+            <span class="theme-switch-track" aria-hidden="true">
+              <span class="theme-switch-icon theme-switch-sun">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <circle cx="12" cy="12" r="3.5"></circle>
+                  <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+                </svg>
+              </span>
+              <span class="theme-switch-icon theme-switch-moon">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <path d="M20.2 15.1A8.7 8.7 0 0 1 8.9 3.8 8.8 8.8 0 1 0 20.2 15.1Z"></path>
+                </svg>
+              </span>
+              <span class="theme-switch-thumb"></span>
+            </span>
+            <span class="theme-switch-copy">
+              <strong id="themeModeLabel">Mode terang</strong>
+              <span id="themeModeHint">Tekan untuk beralih ke mode gelap</span>
+            </span>
+          </button>
         </section>
 
         <section class="settings-group" aria-labelledby="settingsInputTitle">

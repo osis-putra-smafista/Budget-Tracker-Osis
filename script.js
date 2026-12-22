@@ -218,8 +218,14 @@ function pilihBulanSekarang() {
 
 function updateThemeButton() {
   const isDark = document.body.dataset.theme === 'dark';
-  document.getElementById('btnThemeToggle').textContent =
-    isDark ? 'Gunakan mode terang' : 'Aktifkan mode gelap';
+  document.getElementById('btnThemeToggle').setAttribute(
+    'aria-checked',
+    String(isDark)
+  );
+  document.getElementById('themeModeLabel').textContent =
+    isDark ? 'Mode gelap aktif' : 'Mode terang aktif';
+  document.getElementById('themeModeHint').textContent =
+    isDark ? 'Tekan untuk beralih ke mode terang' : 'Tekan untuk beralih ke mode gelap';
 }
 
 function updatePeriodLabel(period) {
