@@ -1,6 +1,5 @@
 const TIMEOUT_MS = 30000;
 const MAX_GET_RETRIES = 2;
-const EDIT_PASSWORD = 'osisjaya';
 
 
 /* =========================================
@@ -140,6 +139,8 @@ async function getWithRetry(targetUrl) {
 export async function onRequest(context) {
   const APPS_SCRIPT_URL =
     context.env.APPS_SCRIPT_URL;
+  const EDIT_PASSWORD =
+    context.env.EDIT_PASSWORD;
 
   const request =
     context.request;
@@ -242,6 +243,18 @@ export async function onRequest(context) {
       }
 
       if (payload.action === 'verifikasiPassword') {
+        if (!EDIT_PASSWORD) {
+          return Response.json(
+            {
+              success: false,
+              message: 'Secret EDIT_PASSWORD belum dikonfigurasi di Cloudflare.'
+            },
+            {
+              status: 500
+            }
+          );
+        }
+
         if (payload.password !== EDIT_PASSWORD) {
           return Response.json(
             {
@@ -257,6 +270,18 @@ export async function onRequest(context) {
         return Response.json({
           success: true
         });
+      }
+
+      if (!EDIT_PASSWORD) {
+        return Response.json(
+          {
+            success: false,
+            message: 'Secret EDIT_PASSWORD belum dikonfigurasi di Cloudflare.'
+          },
+          {
+            status: 500
+          }
+        );
       }
 
       if (payload.password !== EDIT_PASSWORD) {

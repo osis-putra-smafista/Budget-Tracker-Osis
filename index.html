@@ -43,7 +43,7 @@
       </div>
 
       <div>
-        <h1>Budget Tracker OSIS 2026/2027</h1>
+        <h1>Budget Tracker OSIS <span id="periodLabel">2026/2027</span></h1>
 
         <p>
           Pencatatan Pemasukan & Pengeluaran
@@ -83,9 +83,32 @@
     </nav>
 
     <div id="reportSection" class="app-section">
-      <section class="summary-section" aria-label="Ringkasan keuangan">
+      <div class="report-layout">
+        <aside class="dashboard-sidebar" aria-label="Navigasi laporan">
+          <nav class="dashboard-nav">
+            <a href="#reportOverview">Laporan Keuangan</a>
+            <a href="#reportChart">Grafik Pemasukan &amp; Pengeluaran</a>
+            <a href="#reportHistory">Riwayat Catatan Transaksi</a>
+          </nav>
+          <div class="sidebar-settings">
+            <button type="button" class="sidebar-settings-toggle" id="btnSettings" aria-expanded="false" aria-controls="settingsPanel">
+              <span aria-hidden="true">⚙</span>
+              Pengaturan
+            </button>
+            <div class="settings-panel" id="settingsPanel" hidden>
+              <button type="button" class="btn-secondary theme-toggle" id="btnThemeToggle">Aktifkan mode gelap</button>
+              <label for="defaultInputName">Nama penginput otomatis</label>
+              <input type="text" id="defaultInputName" maxlength="100" placeholder="Bendahara OSIS">
+              <button type="button" class="btn-secondary" id="btnSaveInputName">Simpan nama</button>
+              <button type="button" class="btn-secondary create-period-button" id="btnCreatePeriod">Buat periode terbaru</button>
+              <p class="settings-note" id="settingsStatus" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </aside>
 
-        <div class="summary-heading">
+        <div class="report-content">
+        <section class="summary-section" id="reportOverview" aria-label="Ringkasan keuangan">
+          <div class="summary-heading">
           <div>
             <p class="eyebrow">Ringkasan seluruh periode</p>
             <h2>Laporan Keuangan</h2>
@@ -113,9 +136,9 @@
           </article>
         </div>
 
-      </section>
+        </section>
 
-      <section class="monthly-summary" aria-labelledby="reportTitle">
+      <section class="monthly-summary" id="reportChart" aria-labelledby="reportTitle">
         <div class="monthly-summary-header">
           <div>
             <p class="eyebrow">Tren keuangan</p>
@@ -149,7 +172,7 @@
         </div>
       </section>
 
-      <section class="card transaction-history" aria-labelledby="reportHistoryTitle">
+      <section class="card transaction-history" id="reportHistory" aria-labelledby="reportHistoryTitle">
         <div class="riwayat-header">
           <div>
             <h2 id="reportHistoryTitle">Riwayat Catatan Transaksi</h2>
@@ -179,7 +202,7 @@
               <tr>
                 <th>Bulan</th>
                 <th>Nama</th>
-                <th>Tanggal</th>
+                <th>Tanggal Transaksi</th>
                 <th>Jenis</th>
                 <th>Nominal</th>
                 <th>Diinput Oleh</th>
@@ -190,6 +213,8 @@
           </table>
         </div>
       </section>
+        </div>
+      </div>
     </div>
 
     <!-- =========================
@@ -200,7 +225,7 @@
       <div id="editGate" class="card access-card">
         <div class="access-icon" aria-hidden="true">🔒</div>
         <h2>Area Pengelolaan Data</h2>
-        <p>Masukkan password untuk menambah atau menghapus transaksi.</p>
+        <p>Masukkan password untuk menambah, mengedit, atau menghapus transaksi.</p>
         <form id="formUnlock">
           <div class="form-group">
             <label for="editPassword">Password</label>
@@ -221,7 +246,7 @@
           <div>
             <p class="eyebrow">Akses terbatas</p>
             <h2>Kelola Transaksi</h2>
-            <p>Tambah atau hapus catatan transaksi.</p>
+            <p>Tambah, edit, atau hapus catatan transaksi.</p>
           </div>
           <button type="button" class="btn-secondary" id="btnKunci">Kunci Kembali</button>
         </div>
@@ -253,7 +278,7 @@
               </div>
 
               <div class="form-group">
-                <label for="tanggal">Tanggal</label>
+                <label for="tanggal">Tanggal Transaksi</label>
                 <input type="date" id="tanggal" required>
               </div>
 
@@ -273,7 +298,7 @@
 
               <div class="form-group">
                 <label for="diinputOleh">Diinput Oleh</label>
-                <input type="text" id="diinputOleh" placeholder="Nama penginput" required>
+                <input type="text" id="diinputOleh" placeholder="Bendahara OSIS" required>
               </div>
 
             </div>
@@ -337,7 +362,7 @@
             <tr>
               <th>Bulan</th>
               <th>Nama</th>
-              <th>Tanggal</th>
+              <th>Tanggal Transaksi</th>
               <th>Jenis</th>
               <th>Nominal</th>
               <th>Diinput Oleh</th>

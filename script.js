@@ -3,6 +3,9 @@
 ========================================= */
 
 const API_URL = '/api';
+const DEFAULT_INPUT_NAME = 'Bendahara OSIS';
+const THEME_STORAGE_KEY = 'osis-finance-theme';
+const INPUT_NAME_STORAGE_KEY = 'osis-finance-input-name';
 
 
 
@@ -112,6 +115,8 @@ let transaksiRingkasan = [];
 let daftarBulan = [];
 let passwordKelola = '';
 let ringkasanDimuat = false;
+let namaPenginputDefault = DEFAULT_INPUT_NAME;
+let periodCreationRequested = false;
 
 
 /* =========================================
@@ -122,11 +127,14 @@ document.addEventListener(
   'DOMContentLoaded',
   function() {
 
+    loadLocalSettings();
+    updatePeriodLabel();
     loadMonths();
 
     loadRingkasan();
 
     setTanggalHariIni();
+    applyDefaultInputName();
 
   }
 );
@@ -138,16 +146,145 @@ document.addEventListener(
 
 function setTanggalHariIni() {
 
-  const tanggal =
-    new Date()
-      .toISOString()
-      .split('T')[0];
+  const now = new Date();
+  const tanggal = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0')
+  ].join('-');
 
   document
     .getElementById('tanggal')
     .value = tanggal;
 
 }
+
+function loadLocalSettings() {
+  const status = document.getElementById('settingsStatus');
+
+  try {
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+    namaPenginputDefault =
+      localStorage.getItem(INPUT_NAME_STORAGE_KEY) || DEFAULT_INPUT_NAME;
+    document.body.dataset.theme = savedTheme === 'dark' ? 'dark' : 'light';
+    document.getElementById('defaultInputName').value = namaPenginputDefault;
+    updateThemeButton();
+  } catch (error) {
+    console.error(error);
+    status.textContent = 'Pengaturan lokal tidak dapat dibaca di browser ini.';
+  }
+}
+
+function applyDefaultInputName() {
+  document.getElementById('diinputOleh').value = namaPenginputDefault;
+}
+
+function pilihBulanSekarang() {
+  const bulanSekarang = getCurrentMonthLabel();
+  if (daftarBulan.indexOf(bulanSekarang) !== -1) {
+    bulanSelect.value = bulanSekarang;
+  }
+}
+
+function updateThemeButton() {
+  const isDark = document.body.dataset.theme === 'dark';
+  document.getElementById('btnThemeToggle').textContent =
+    isDark ? 'Gunakan mode terang' : 'Aktifkan mode gelap';
+}
+
+function updatePeriodLabel() {
+  const year = new Date().getFullYear();
+  const period = year + '/' + (year + 1);
+  document.getElementById('periodLabel').textContent = period;
+  document.title = 'Budget Tracker OSIS ' + period;
+}
+
+function getCurrentMonthLabel() {
+  const now = new Date();
+  const month = new Intl.DateTimeFormat('id-ID', { month: 'long' })
+    .format(now)
+    .toUpperCase();
+  return month + ' ' + now.getFullYear();
+}
+
+function setSettingsStatus(message) {
+  document.getElementById('settingsStatus').textContent = message;
+}
+
+document.getElementById('btnSettings').addEventListener('click', function() {
+  const panel = document.getElementById('settingsPanel');
+  panel.hidden = !panel.hidden;
+  this.setAttribute('aria-expanded', String(!panel.hidden));
+});
+
+document.getElementById('btnThemeToggle').addEventListener('click', function() {
+  const theme = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.body.dataset.theme = theme;
+  updateThemeButton();
+
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+    setSettingsStatus('Mode tampilan disimpan di perangkat ini.');
+  } catch (error) {
+    console.error(error);
+    setSettingsStatus('Mode berubah, tetapi tidak dapat disimpan di perangkat ini.');
+  }
+});
+
+document.getElementById('btnSaveInputName').addEventListener('click', function() {
+  const value = document.getElementById('defaultInputName').value.trim();
+  if (!value) {
+    setSettingsStatus('Nama penginput otomatis tidak boleh kosong.');
+    return;
+  }
+
+  namaPenginputDefault = value;
+  applyDefaultInputName();
+  try {
+    localStorage.setItem(INPUT_NAME_STORAGE_KEY, value);
+    setSettingsStatus('Nama penginput otomatis berhasil disimpan.');
+  } catch (error) {
+    console.error(error);
+    setSettingsStatus('Nama berubah, tetapi tidak dapat disimpan di perangkat ini.');
+  }
+});
+
+document.getElementById('btnCreatePeriod').addEventListener('click', async function() {
+  if (!passwordKelola) {
+    periodCreationRequested = true;
+    window.alert('Masuk ke Kelola Data untuk mengotorisasi pembuatan periode terbaru.');
+    showSection(sectionKelolaData);
+    setSettingsStatus('Masuk ke Kelola Data terlebih dahulu, lalu klik tombol ini lagi.');
+    return;
+  }
+
+  this.disabled = true;
+  setSettingsStatus('Memastikan periode terbaru di Google Sheets...');
+  try {
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'buatPeriodeTerbaru',
+        password: passwordKelola
+      })
+    });
+    const result = await bacaResponseJSON(response);
+    if (!result.success) {
+      throw new Error(result.message || 'Gagal membuat periode terbaru.');
+    }
+
+    await loadMonths();
+    await loadRingkasan();
+    updatePeriodLabel();
+    setSettingsStatus(result.message || 'Periode terbaru sudah tersedia.');
+  } catch (error) {
+    console.error(error);
+    setSettingsStatus(error.message || 'Gagal membuat periode terbaru.');
+  } finally {
+    this.disabled = false;
+  }
+});
 
 
 /* =========================================
@@ -174,6 +311,9 @@ async function loadMonths() {
       );
     }
 
+    bulanSelect.length = 1;
+    filterBulan.length = 1;
+    reportFilterBulan.length = 1;
 
     result.data.forEach(
       function(bulan) {
@@ -203,6 +343,7 @@ async function loadMonths() {
     );
 
     daftarBulan = result.data;
+    pilihBulanSekarang();
     if (ringkasanDimuat) {
       renderFinancialReport();
     }
@@ -315,6 +456,7 @@ function renderReportTransactions(transaksi) {
 
   filteredTransactions.forEach(function(item) {
     const tr = document.createElement('tr');
+    tr.dataset.row = item.row;
     const badgeClass =
       item.jenis === 'Pemasukan'
         ? 'badge-pemasukan'
@@ -559,6 +701,7 @@ function renderTransactions(transaksi) {
 
   filteredTransactions.forEach(function(item) {
     const tr = document.createElement('tr');
+    tr.dataset.row = item.row;
     const badgeClass =
       item.jenis === 'Pemasukan'
         ? 'badge-pemasukan'
@@ -578,11 +721,20 @@ function renderTransactions(transaksi) {
       <td>${escapeHTML(item.keterangan)}</td>
       <td>
         <button
+          class="btn-edit"
+          type="button"
+          title="Edit transaksi"
+          aria-label="Edit transaksi ${escapeHTML(item.namaBarang)}"
+          data-action="edit"
+        >
+          ✎
+        </button>
+        <button
           class="btn-hapus"
           type="button"
           title="Hapus transaksi"
           aria-label="Hapus transaksi ${escapeHTML(item.namaBarang)}"
-          onclick="konfirmasiHapus(${item.row})"
+          data-action="delete"
         >
           🗑️
         </button>
@@ -592,6 +744,124 @@ function renderTransactions(transaksi) {
     riwayatBody.appendChild(tr);
   });
 
+}
+
+riwayatBody.addEventListener('click', function(event) {
+  const button = event.target.closest('button[data-action]');
+  if (!button) {
+    return;
+  }
+
+  const row = button.closest('tr');
+  if (button.dataset.action === 'delete') {
+    konfirmasiHapus(Number(row.dataset.row));
+  } else if (button.dataset.action === 'edit') {
+    beginRowEdit(row);
+  } else if (button.dataset.action === 'cancel-edit') {
+    renderTransactions(transaksiRingkasan);
+  } else if (button.dataset.action === 'save-edit') {
+    saveRowEdit(row, button);
+  }
+});
+
+function beginRowEdit(row) {
+  const transaction = transaksiRingkasan.find(function(item) {
+    return Number(item.row) === Number(row.dataset.row);
+  });
+  if (!transaction) {
+    return;
+  }
+
+  row.innerHTML = `
+    <td>
+      <select data-edit-field="bulan" aria-label="Bulan transaksi">
+        ${daftarBulan.map(function(bulan) {
+          return `<option value="${escapeHTML(bulan)}"${bulan === transaction.bulan ? ' selected' : ''}>${escapeHTML(bulan)}</option>`;
+        }).join('')}
+      </select>
+    </td>
+    <td><input data-edit-field="namaBarang" aria-label="Nama transaksi" value="${escapeHTML(transaction.namaBarang)}" required></td>
+    <td><input data-edit-field="tanggal" aria-label="Tanggal transaksi" type="date" value="${escapeHTML(formatDateForInput(transaction.tanggalISO || transaction.tanggal))}" required></td>
+    <td>
+      <select data-edit-field="jenis" aria-label="Jenis transaksi">
+        <option value="Pemasukan"${transaction.jenis === 'Pemasukan' ? ' selected' : ''}>Pemasukan</option>
+        <option value="Pengeluaran"${transaction.jenis === 'Pengeluaran' ? ' selected' : ''}>Pengeluaran</option>
+      </select>
+    </td>
+    <td><input data-edit-field="nominal" aria-label="Nominal" type="number" min="1" step="1" value="${escapeHTML(String(transaction.nominal).replace(/[^\d]/g, ''))}" required></td>
+    <td><input data-edit-field="diinputOleh" aria-label="Diinput oleh" value="${escapeHTML(transaction.diinputOleh)}" required></td>
+    <td><input data-edit-field="keterangan" aria-label="Keterangan" value="${escapeHTML(transaction.keterangan)}"></td>
+    <td class="row-edit-actions">
+      <button class="btn-edit-save" type="button" data-action="save-edit">Simpan</button>
+      <button class="btn-edit-cancel" type="button" data-action="cancel-edit">Batal</button>
+    </td>
+  `;
+}
+
+function formatDateForInput(value) {
+  const text = String(value || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+    return text;
+  }
+
+  const localDate = text.match(/^(\d{1,2})[/. -](\d{1,2})[/. -](\d{4})$/);
+  if (localDate) {
+    return [
+      localDate[3],
+      localDate[2].padStart(2, '0'),
+      localDate[1].padStart(2, '0')
+    ].join('-');
+  }
+
+  return '';
+}
+
+async function saveRowEdit(row, button) {
+  if (!passwordKelola) {
+    tampilkanErrorPopup('Silakan masuk ke area Kelola Data terlebih dahulu.');
+    return;
+  }
+
+  const inputs = Array.from(row.querySelectorAll('[data-edit-field]'));
+  if (inputs.some(function(input) {
+    return !input.checkValidity();
+  })) {
+    inputs.find(function(input) {
+      return !input.checkValidity();
+    }).reportValidity();
+    return;
+  }
+
+  const data = {
+    action: 'edit',
+    password: passwordKelola,
+    row: Number(row.dataset.row)
+  };
+  inputs.forEach(function(input) {
+    data[input.dataset.editField] = input.value.trim();
+  });
+
+  button.disabled = true;
+  try {
+    bukaLoading('Menyimpan Perubahan...', 'Mohon tunggu sebentar.');
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(data)
+    });
+    const result = await bacaResponseJSON(response);
+    if (!result.success) {
+      throw new Error(result.message || 'Gagal memperbarui transaksi.');
+    }
+
+    await loadMonths();
+    await loadRingkasan();
+    tampilkanSuccessPopup(result.message || 'Transaksi berhasil diperbarui.');
+  } catch (error) {
+    console.error(error);
+    tampilkanErrorPopup(error.message || 'Gagal memperbarui transaksi.');
+    renderTransactions(transaksiRingkasan);
+  }
 }
 
 
@@ -736,8 +1006,9 @@ form.addEventListener(
 
       form.reset();
 
-
       setTanggalHariIni();
+      applyDefaultInputName();
+      pilihBulanSekarang();
 
 
       await loadRingkasan();
@@ -841,6 +1112,11 @@ document
       passwordKelola = passwordInput.value;
       passwordInput.value = '';
       showManagementContent();
+      if (periodCreationRequested) {
+        periodCreationRequested = false;
+        showSection(sectionLaporan);
+        document.getElementById('btnCreatePeriod').click();
+      }
     } catch (error) {
       accessError.textContent = error.message || 'Gagal memverifikasi password.';
       accessError.hidden = false;

@@ -85,17 +85,25 @@ Project ini dibuat untuk:
 | Fitur                 | Deskripsi                                   |
 | --------------------- | ------------------------------------------- |
 | 📊 Laporan Keuangan   | Ringkasan saldo, grafik, dan rekap per bulan |
-| 🔐 Kelola Data        | Akses tambah/hapus transaksi dengan password |
+| 🔐 Kelola Data        | Akses tambah/edit/hapus transaksi dengan password |
 | 📅 Filter Bulan       | Menampilkan transaksi berdasarkan bulan     |
 | 💰 Format Rupiah      | Nominal diformat secara otomatis            |
 | 📋 Riwayat Transaksi  | Menampilkan transaksi pada area pengelolaan |
 | ☁️ Cloud Database     | Data disimpan di Google Sheets              |
+| ⚙️ Pengaturan         | Tema dan nama penginput disimpan di localStorage |
+| 📅 Periode Otomatis   | Google Apps Script menyalin template saat bulan baru diperlukan |
 | 📱 Responsive Design  | Mendukung desktop dan mobile                |
 | ⚡ Real-Time Update    | Riwayat diperbarui setelah transaksi        |
 
 Area **Kelola Data** meminta password sebelum dapat dibuka. Proxy API juga
 memverifikasi password untuk setiap permintaan perubahan, sehingga kontrolnya
 tidak hanya bergantung pada tampilan browser.
+
+Riwayat transaksi dapat diedit langsung pada barisnya. Daftar bulan diperoleh
+dari judul bulan di Google Sheets; Apps Script akan membuat bulan berjalan
+berdasarkan blok template terakhir jika belum tersedia. Tombol **Buat periode
+terbaru** memakai otorisasi Kelola Data yang sama. Pengaturan tema dan nama
+penginput otomatis hanya tersimpan di localStorage perangkat/browser pengguna.
 
 ---
 
@@ -551,6 +559,17 @@ Di project Cloudflare Pages, buka **Settings** > **Environment variables**. Tamb
 Name: API_URL
 Value: URL deployment Google Apps Script
 ```
+
+### Menambahkan password Kelola Data
+
+Tambahkan secret untuk environment **Production** dan **Preview** di pengaturan yang sama:
+
+```text
+Name: EDIT_PASSWORD
+Value: password Kelola Data yang sudah ditentukan
+```
+
+Gunakan jenis **Secret** bila tersedia, jangan masukkan nilai password ke file kode atau repository. Setelah secret disimpan, lakukan redeploy. Tanpa secret tersebut, API akan menolak verifikasi dan perubahan data.
 
 Setelah disimpan, lakukan redeploy. File `build.mjs` akan menyalin website ke folder `dist` dan membuat `dist/config.js` dari variable `API_URL`, sehingga koneksi ke Google Apps Script tetap berjalan.
 
