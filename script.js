@@ -116,7 +116,7 @@ let daftarBulan = [];
 let passwordKelola = '';
 let ringkasanDimuat = false;
 let namaPenginputDefault = DEFAULT_INPUT_NAME;
-let periodCreationRequested = false;
+let periodActionRequested = '';
 
 
 /* =========================================
@@ -249,49 +249,120 @@ document.getElementById('btnSaveInputName').addEventListener('click', function()
   }
 });
 
-document.getElementById('btnCreatePeriod').addEventListener('click', async function() {
-  if (!passwordKelola) {
-    periodCreationRequested = true;
-    window.alert('Masuk ke Kelola Data untuk mengotorisasi pembuatan periode terbaru.');
-    showSection(sectionKelolaData);
-    setSettingsStatus('Masuk ke Kelola Data terlebih dahulu, lalu klik tombol ini lagi.');
+document.getElementById('btnCreatePeriod').addEventListener('click', function() {
+  requestPeriodAction('create');
+});
+
+document.getElementById('btnUndoPeriod').addEventListener('click', function() {
+  requestPeriodAction('undo');
+});
+
+function requestPeriodAction(action) {
+  const message = action === 'create'
+    ? 'Buat template untuk bulan terbaru sekarang? Bulan yang sudah ada tidak akan diduplikasi. Undo hanya tersedia jika isi blok belum berubah.'
+    : 'Undo hanya akan menghapus blok periode terbaru jika nilai, rumus, dan strukturnya masih sama seperti saat dibuat. Periksa kembali bahwa periode tersebut belum dipakai. Lanjutkan?';
+  if (!window.confirm(message)) {
     return;
   }
 
-  this.disabled = true;
-  setSettingsStatus('Memastikan periode terbaru di Google Sheets...');
+  if (!passwordKelola) {
+    periodActionRequested = action;
+    window.alert('Masuk ke Kelola Data untuk mengotorisasi tindakan periode ini.');
+    showSection(sectionKelolaData);
+    return;
+  }
+
+  executePeriodAction(action);
+}
+
+function updateUndoPeriodButton(months) {
+  const button = document.getElementById('btnUndoPeriod');
+  const undoMonths = Array.isArray(months) ? months : [];
+  button.hidden = undoMonths.length === 0;
+  button.textContent = undoMonths.length
+    ? 'Undo ' + undoMonths.join(', ')
+    : 'Undo periode terbaru';
+}
+
+async function refreshPeriodViews() {
+  const monthsLoaded = await loadMonths(true);
+  const summaryLoaded = await loadRingkasan();
+  updatePeriodLabel();
+  return monthsLoaded && summaryLoaded;
+}
+
+async function executePeriodAction(action) {
+  const createButton = document.getElementById('btnCreatePeriod');
+  const undoButton = document.getElementById('btnUndoPeriod');
+  createButton.disabled = true;
+  undoButton.disabled = true;
+  let serverConfirmed = false;
+  setSettingsStatus(
+    action === 'create'
+      ? 'Memastikan periode terbaru di Google Sheets...'
+      : 'Memeriksa periode yang dapat di-undo...'
+  );
+
   try {
     const response = await fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({
-        action: 'buatPeriodeTerbaru',
+        action: action === 'create'
+          ? 'buatPeriodeTerbaru'
+          : 'undoPeriodeTerbaru',
         password: passwordKelola
       })
     });
     const result = await bacaResponseJSON(response);
     if (!result.success) {
-      throw new Error(result.message || 'Gagal membuat periode terbaru.');
+      throw new Error(
+        result.message ||
+        (action === 'create'
+          ? 'Gagal membuat periode terbaru.'
+          : 'Gagal melakukan undo periode.')
+      );
     }
 
-    await loadMonths();
-    await loadRingkasan();
-    updatePeriodLabel();
-    setSettingsStatus(result.message || 'Periode terbaru sudah tersedia.');
+    serverConfirmed = true;
+    updateUndoPeriodButton(result.undoMonths);
+    const synchronized = await refreshPeriodViews();
+    if (!synchronized) {
+      setSettingsStatus(
+        'Server mengonfirmasi tindakan, tetapi tampilan gagal disinkronkan. Muat ulang halaman sebelum tindakan berikutnya.'
+      );
+      return;
+    }
+    setSettingsStatus(result.message || 'Tindakan periode berhasil.');
   } catch (error) {
     console.error(error);
-    setSettingsStatus(error.message || 'Gagal membuat periode terbaru.');
+    const synchronized = await refreshPeriodViews();
+    if (serverConfirmed) {
+      setSettingsStatus(
+        'Tindakan berhasil di server, tetapi tampilan gagal disinkronkan. Muat ulang halaman sebelum tindakan berikutnya.'
+      );
+    } else if (synchronized) {
+      setSettingsStatus(
+        (error.message || 'Tindakan periode gagal.') +
+        ' Data telah dimuat ulang dari server; pastikan hasilnya sebelum mencoba lagi.'
+      );
+    } else {
+      setSettingsStatus(
+        'Hasil tindakan belum dapat dipastikan dan sinkronisasi gagal. Jangan ulangi tindakan; muat ulang halaman dan periksa Google Sheets.'
+      );
+    }
   } finally {
-    this.disabled = false;
+    createButton.disabled = false;
+    undoButton.disabled = false;
   }
-});
+}
 
 
 /* =========================================
    AMBIL DAFTAR BULAN
 ========================================= */
 
-async function loadMonths() {
+async function loadMonths(silent) {
 
   try {
 
@@ -343,10 +414,12 @@ async function loadMonths() {
     );
 
     daftarBulan = result.data;
+    updateUndoPeriodButton(result.undoMonths);
     pilihBulanSekarang();
     if (ringkasanDimuat) {
       renderFinancialReport();
     }
+    return true;
 
   }
 
@@ -354,10 +427,13 @@ async function loadMonths() {
 
     console.error(error);
 
-    alert(
-      'Gagal mengambil daftar bulan: ' +
-      error.message
-    );
+    if (!silent) {
+      alert(
+        'Gagal mengambil daftar bulan: ' +
+        error.message
+      );
+    }
+    return false;
 
   }
 
@@ -395,6 +471,7 @@ async function loadRingkasan() {
     const summary = result.data;
     transaksiRingkasan = summary.transaksi;
     ringkasanDimuat = true;
+    updateUndoPeriodButton(summary.undoMonths);
 
     document.getElementById('totalSaldo').textContent =
       formatRupiah(summary.totalSaldo);
@@ -417,6 +494,7 @@ async function loadRingkasan() {
         hour: '2-digit',
         minute: '2-digit'
       });
+    return true;
 
   } catch (error) {
 
@@ -427,6 +505,7 @@ async function loadRingkasan() {
       'Gagal memuat ringkasan';
     document.getElementById('monthlyReportBody').innerHTML =
       '<tr><td colspan="4" class="report-empty">Gagal memuat laporan bulanan.</td></tr>';
+    return false;
 
   }
 
@@ -1068,8 +1147,12 @@ btnFilter.addEventListener(
 document
   .getElementById('btnLaporan')
   .addEventListener('click', function() {
+    if (periodActionRequested) {
+      periodActionRequested = '';
+      setSettingsStatus('Tindakan periode dibatalkan.');
+    }
     showSection(sectionLaporan);
-  renderFinancialReport();
+    renderFinancialReport();
   });
 
 document
@@ -1112,10 +1195,11 @@ document
       passwordKelola = passwordInput.value;
       passwordInput.value = '';
       showManagementContent();
-      if (periodCreationRequested) {
-        periodCreationRequested = false;
+      if (periodActionRequested) {
+        const action = periodActionRequested;
+        periodActionRequested = '';
         showSection(sectionLaporan);
-        document.getElementById('btnCreatePeriod').click();
+        executePeriodAction(action);
       }
     } catch (error) {
       accessError.textContent = error.message || 'Gagal memverifikasi password.';

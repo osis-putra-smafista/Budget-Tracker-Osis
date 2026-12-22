@@ -30,6 +30,12 @@ body[data-theme="dark"] {
   color: var(--ink);
 }
 
+body[data-theme="dark"] .undo-period-button:not([hidden]) {
+  border-color: #70404a;
+  background: #352329;
+  color: #ff9aa3;
+}
+
 body[data-theme="dark"] .summary-card-balance {
   border-color: #315947;
   background: #192d27;
@@ -329,6 +335,12 @@ body {
 
 .create-period-button {
   margin-top: 5px;
+}
+
+.undo-period-button:not([hidden]) {
+  border-color: #efc7cb;
+  background: #fff5f5;
+  color: #a8323c;
 }
 
 .report-content {

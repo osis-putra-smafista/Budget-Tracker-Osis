@@ -91,7 +91,7 @@ Project ini dibuat untuk:
 | 📋 Riwayat Transaksi  | Menampilkan transaksi pada area pengelolaan |
 | ☁️ Cloud Database     | Data disimpan di Google Sheets              |
 | ⚙️ Pengaturan         | Tema dan nama penginput disimpan di localStorage |
-| 📅 Periode Otomatis   | Google Apps Script menyalin template saat bulan baru diperlukan |
+| 📅 Periode Otomatis   | Konfirmasi pembuatan dan undo aman untuk periode kosong |
 | 📱 Responsive Design  | Mendukung desktop dan mobile                |
 | ⚡ Real-Time Update    | Riwayat diperbarui setelah transaksi        |
 
@@ -104,6 +104,12 @@ dari judul bulan di Google Sheets; Apps Script akan membuat bulan berjalan
 berdasarkan blok template terakhir jika belum tersedia. Tombol **Buat periode
 terbaru** memakai otorisasi Kelola Data yang sama. Pengaturan tema dan nama
 penginput otomatis hanya tersimpan di localStorage perangkat/browser pengguna.
+Undo hanya tersedia untuk blok bulan yang baru dibuat dan masih sama persis
+dengan snapshot nilai serta rumus awal, termasuk kolom tambahan. Apps Script
+memeriksa ulang snapshot di bawah Script Lock sebelum menghapus baris; perubahan
+apa pun membuat Undo ditolak. Jika respons jaringan tidak memastikan hasil
+aksi, website mencoba memuat ulang keadaan dari server dan memperingatkan
+pengguna agar tidak mengulanginya sebelum memeriksa Google Sheets.
 
 ---
 
