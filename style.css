@@ -30,6 +30,10 @@ body[data-theme="dark"] {
   color: var(--ink);
 }
 
+body[data-theme="dark"] .header {
+  background: linear-gradient(120deg, #15304b 0%, #1b4e78 55%, #246ca1 100%);
+}
+
 body[data-theme="dark"] .undo-period-button:not([hidden]) {
   border-color: #70404a;
   background: #352329;
@@ -588,6 +592,11 @@ body[data-theme="dark"] .theme-switch[aria-checked="true"] .theme-switch-thumb {
 .section-tab.is-active {
   background: var(--navy);
   color: white;
+}
+
+body[data-theme="dark"] .section-tab.is-active {
+  background: #25689c;
+  color: #ffffff;
 }
 
 .app-section[hidden],
