@@ -1000,28 +1000,43 @@ async function loadRingkasan(period, requestId) {
 function renderRecentActivity(activities) {
   const recentActivityList =
     document.getElementById('recentActivityList');
+  const actionLabels = {
+    ditambahkan: 'Ditambahkan',
+    diedit: 'Diedit',
+    dihapus: 'Dihapus'
+  };
+  const actionClasses = {
+    ditambahkan: 'recent-activity-action-added',
+    diedit: 'recent-activity-action-edited',
+    dihapus: 'recent-activity-action-deleted'
+  };
+
   if (activities.some(function(item) {
-    return !item || !Number.isFinite(Date.parse(item.createdAt));
+    const action = item && (item.aksi || 'ditambahkan');
+    return !item ||
+      !Number.isFinite(Date.parse(item.createdAt)) ||
+      !Object.prototype.hasOwnProperty.call(actionLabels, action);
   })) {
-    setRecentActivityMessage('Waktu input pada data catatan terbaru tidak valid.');
+    setRecentActivityMessage('Data perubahan terbaru tidak valid.');
     return;
   }
 
-  const recentTransactions = activities
+  const recentChanges = activities
     .slice()
     .sort(function(first, second) {
       return Date.parse(second.createdAt) - Date.parse(first.createdAt);
     })
     .slice(0, 2);
 
-  if (recentTransactions.length === 0) {
+  if (recentChanges.length === 0) {
     setRecentActivityMessage(
-      'Belum ada catatan yang ditambahkan setelah log waktu input diaktifkan.'
+      'Belum ada perubahan catatan yang tercatat.'
     );
     return;
   }
 
-  recentActivityList.innerHTML = recentTransactions.map(function(item) {
+  recentActivityList.innerHTML = recentChanges.map(function(item) {
+    const action = item.aksi || 'ditambahkan';
     const isIncome = item.jenis === 'Pemasukan';
     const badgeClass = isIncome
       ? 'badge-pemasukan'
@@ -1043,15 +1058,16 @@ function renderRecentActivity(activities) {
         <div class="recent-activity-main">
           <div class="recent-activity-title">
             <strong>${escapeHTML(item.namaBarang || 'Tanpa nama')}</strong>
+            <span class="recent-activity-action ${actionClasses[action]}">${actionLabels[action]}</span>
             <span class="badge ${badgeClass}">${escapeHTML(item.jenis)}</span>
           </div>
           ${keterangan
             ? `<p class="recent-activity-note">${escapeHTML(keterangan)}</p>`
             : ''}
           <div class="recent-activity-meta">
-            <span>Dimasukkan ${escapeHTML(waktuInput)}</span>
+            <span>Dicatat ${escapeHTML(waktuInput)}</span>
             <span>Tanggal transaksi ${escapeHTML(item.tanggal || 'tidak tersedia')}</span>
-            <span>Diinput oleh <strong>${escapeHTML(item.diinputOleh || 'Tidak diketahui')}</strong></span>
+            <span>Penginput <strong>${escapeHTML(item.diinputOleh || 'Tidak diketahui')}</strong></span>
           </div>
         </div>
         <strong class="recent-activity-amount ${amountClass}">${formatRupiah(item.nominal)}</strong>
