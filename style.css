@@ -36,6 +36,12 @@ body[data-theme="dark"] .undo-period-button:not([hidden]) {
   color: #ff9aa3;
 }
 
+body[data-theme="dark"] .delete-period-button:not(:disabled) {
+  border-color: #70404a;
+  background: #352329;
+  color: #ff9aa3;
+}
+
 body[data-theme="dark"] .summary-card-balance {
   border-color: #315947;
   background: #192d27;
@@ -373,6 +379,19 @@ body {
 }
 
 .undo-period-button:not([hidden]) {
+  border-color: #efc7cb;
+  background: #fff5f5;
+  color: #a8323c;
+}
+
+.period-delete-controls {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 9px;
+}
+
+.delete-period-button:not(:disabled) {
   border-color: #efc7cb;
   background: #fff5f5;
   color: #a8323c;

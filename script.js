@@ -113,6 +113,10 @@ const periodSelect =
   document.getElementById('periodSelect');
 const periodRecoverySelect =
   document.getElementById('periodRecoverySelect');
+const periodDeleteSelect =
+  document.getElementById('periodDeleteSelect');
+const deletePeriodButton =
+  document.getElementById('btnDeletePeriod');
 
 let rowYangAkanDihapus = null;
 let periodYangAkanDihapus = '';
@@ -126,6 +130,7 @@ let passwordKelola = '';
 let ringkasanDimuat = false;
 let namaPenginputDefault = DEFAULT_INPUT_NAME;
 let periodActionRequested = '';
+let periodActionInProgress = false;
 
 
 /* =========================================
@@ -275,6 +280,12 @@ document.getElementById('btnUndoPeriod').addEventListener('click', function() {
   requestPeriodAction('undo');
 });
 
+periodDeleteSelect.addEventListener('change', updateDeletePeriodButton);
+
+deletePeriodButton.addEventListener('click', function() {
+  requestPeriodAction('delete');
+});
+
 document.getElementById('btnRestorePeriod').addEventListener('click', function() {
   requestPeriodAction('restore');
 });
@@ -288,16 +299,24 @@ function requestPeriodAction(action) {
     setSettingsStatus('Pilih cadangan periode yang akan dipulihkan.');
     return;
   }
+  if (action === 'delete' && !periodDeleteSelect.value) {
+    setSettingsStatus('Pilih periode yang akan dikeluarkan dari daftar aktif.');
+    return;
+  }
 
   const nextPeriod = getNextPeriodLabel();
   const selectedBackup = periodRecoverySelect.selectedOptions[0];
+  const selectedDeletePeriod = periodDeleteSelect.value;
   const message = action === 'create'
     ? 'Buat tab periode OSIS ' + nextPeriod + ' sekarang? Tab periode lama dan catatannya tetap disimpan. Bulan ' + getCurrentMonthLabel() + ' dibuat lebih dulu; bulan berikutnya muncul otomatis saat waktunya tiba.'
     : action === 'undo'
       ? 'Undo akan memindahkan periode OSIS ' + undoablePeriod +
         ' ke cadangan tersembunyi, bukan menghapusnya permanen. Undo hanya tersedia jika isi tab masih sama seperti saat dibuat. Lanjutkan?'
-      : 'Pulihkan ' + selectedBackup.textContent +
-        ' sebagai tab periode yang dapat dibuka kembali? Isi catatan tidak akan diubah.';
+      : action === 'delete'
+        ? 'Keluarkan periode OSIS ' + selectedDeletePeriod +
+          ' dari daftar aktif? Tab dan seluruh catatannya akan dipindahkan ke cadangan tersembunyi, bukan dihapus permanen. Periode dapat dipulihkan dari Pengaturan. Lanjutkan?'
+        : 'Pulihkan ' + selectedBackup.textContent +
+          ' sebagai tab periode yang dapat dibuka kembali? Isi catatan tidak akan diubah.';
   if (!window.confirm(message)) {
     return;
   }
@@ -334,6 +353,27 @@ function updatePeriodRecoveryOptions(recoveryPeriods) {
   document.getElementById('btnRestorePeriod').disabled = backups.length === 0;
 }
 
+function updatePeriodDeletionOptions(periods) {
+  const options = Array.isArray(periods) ? periods : [];
+  periodDeleteSelect.replaceChildren(
+    new Option('Pilih periode...', '')
+  );
+  options.forEach(function(period) {
+    periodDeleteSelect.add(new Option(period, period));
+  });
+  document.getElementById('periodDeleteNote').textContent = options.length <= 1
+    ? 'Periode aktif terakhir tidak dapat dikeluarkan.'
+    : 'Tab dan catatan dipindahkan ke cadangan tersembunyi; periode dapat dipulihkan.';
+  updateDeletePeriodButton();
+}
+
+function updateDeletePeriodButton() {
+  deletePeriodButton.disabled =
+    periodActionInProgress ||
+    daftarPeriode.length <= 1 ||
+    !periodDeleteSelect.value;
+}
+
 function getNextPeriodLabel() {
   const latest = daftarPeriode[daftarPeriode.length - 1] || '';
   if (typeof latest !== 'string') {
@@ -356,6 +396,7 @@ async function loadPeriods(preferredPeriod, silent) {
 
     daftarPeriode = result.data;
     updatePeriodRecoveryOptions(result.recoveryPeriods);
+    updatePeriodDeletionOptions(daftarPeriode);
     document.getElementById('btnCreatePeriod').textContent =
       'Buat periode ' + getNextPeriodLabel();
     periodSelect.replaceChildren();
@@ -409,8 +450,10 @@ async function executePeriodAction(action) {
   const createButton = document.getElementById('btnCreatePeriod');
   const undoButton = document.getElementById('btnUndoPeriod');
   const restoreButton = document.getElementById('btnRestorePeriod');
+  periodActionInProgress = true;
   createButton.disabled = true;
   undoButton.disabled = true;
+  deletePeriodButton.disabled = true;
   restoreButton.disabled = true;
   let serverConfirmed = false;
   setSettingsStatus(
@@ -418,7 +461,9 @@ async function executePeriodAction(action) {
       ? 'Membuat tab periode OSIS baru...'
       : action === 'undo'
         ? 'Memeriksa keamanan periode OSIS...'
-        : 'Memulihkan tab periode dari cadangan...'
+        : action === 'delete'
+          ? 'Memindahkan periode ke cadangan...'
+          : 'Memulihkan tab periode dari cadangan...'
   );
 
   try {
@@ -426,13 +471,18 @@ async function executePeriodAction(action) {
       ? 'buatPeriodeTerbaru'
       : action === 'undo'
         ? 'undoPeriodeTerbaru'
-        : 'pulihkanPeriodeUndo';
+        : action === 'delete'
+          ? 'hapusPeriode'
+          : 'pulihkanPeriodeUndo';
     const response = await fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({
         action: actionName,
         password: passwordKelola,
+        period: action === 'delete'
+          ? periodDeleteSelect.value
+          : undefined,
         backupSheetName: action === 'restore'
           ? periodRecoverySelect.value
           : undefined
@@ -446,7 +496,9 @@ async function executePeriodAction(action) {
           ? 'Gagal membuat periode terbaru.'
           : action === 'undo'
             ? 'Gagal melakukan undo periode.'
-            : 'Gagal memulihkan periode dari cadangan.')
+            : action === 'delete'
+              ? 'Gagal menghapus periode.'
+              : 'Gagal memulihkan periode dari cadangan.')
       );
     }
 
@@ -477,8 +529,10 @@ async function executePeriodAction(action) {
       );
     }
   } finally {
+    periodActionInProgress = false;
     createButton.disabled = false;
     undoButton.disabled = false;
+    updateDeletePeriodButton();
     restoreButton.disabled = periodRecoverySelect.options.length === 0;
   }
 }

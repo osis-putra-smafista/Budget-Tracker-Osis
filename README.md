@@ -114,7 +114,10 @@ localStorage perangkat/browser pengguna.
 Undo hanya tersedia untuk tab periode terbaru yang nilai, rumus, dan strukturnya
 masih sama persis dengan snapshot saat tab dibuat. Perubahan apa pun membuat
 Undo ditolak. Undo memindahkan tab ke cadangan tersembunyi, bukan menghapusnya;
-cadangan dapat dipulihkan dari Pengaturan. Jika respons jaringan tidak
+cadangan dapat dipulihkan dari Pengaturan. Dari Pengaturan, periode mana pun
+dapat dikeluarkan dari daftar aktif; tab dan catatannya juga dipindahkan ke
+cadangan tersembunyi dan dapat dipulihkan. Periode aktif terakhir tidak dapat
+dihapus. Jika respons jaringan tidak
 memastikan hasil aksi, website memuat ulang daftar periode dan memperingatkan
 pengguna agar memeriksa hasilnya sebelum mencoba lagi. Respons baca dari
 periode lama yang datang terlambat diabaikan setelah pengguna berpindah periode.

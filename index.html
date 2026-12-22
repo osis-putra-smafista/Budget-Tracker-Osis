@@ -107,6 +107,12 @@
               <button type="button" class="btn-secondary" id="btnSaveInputName">Simpan nama</button>
               <button type="button" class="btn-secondary create-period-button" id="btnCreatePeriod">Buat periode OSIS berikutnya</button>
               <button type="button" class="btn-secondary undo-period-button" id="btnUndoPeriod" hidden>Undo periode terbaru</button>
+              <div class="period-delete-controls">
+                <label for="periodDeleteSelect">Pilih periode yang akan dihapus</label>
+                <select id="periodDeleteSelect"></select>
+                <button type="button" class="btn-secondary delete-period-button" id="btnDeletePeriod" disabled>Hapus periode terpilih</button>
+                <p class="settings-note" id="periodDeleteNote">Periode akan dipindahkan ke cadangan tersembunyi dan dapat dipulihkan.</p>
+              </div>
               <div class="period-recovery-controls" id="periodRecoveryControls" hidden>
                 <label for="periodRecoverySelect">Cadangan periode yang dapat dipulihkan</label>
                 <select id="periodRecoverySelect"></select>
