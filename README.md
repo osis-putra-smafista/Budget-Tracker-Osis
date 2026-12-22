@@ -86,7 +86,7 @@ Project ini dibuat untuk:
 | Fitur                 | Deskripsi                                   |
 | --------------------- | ------------------------------------------- |
 | 📊 Laporan Keuangan   | Ringkasan saldo, grafik, dan rekap per bulan |
-| 🕒 Catatan Terbaru    | Menampilkan lima transaksi terbaru beserta tanggal, nominal, dan nama penginput |
+| 🕒 Catatan Terbaru    | Menampilkan dua transaksi yang terakhir dimasukkan berdasarkan waktu input |
 | 🔐 Kelola Data        | Akses tambah/edit/hapus transaksi dengan password |
 | 📅 Filter Bulan       | Menampilkan transaksi berdasarkan bulan     |
 | 💰 Format Rupiah      | Nominal diformat secara otomatis            |
@@ -96,6 +96,11 @@ Project ini dibuat untuk:
 | 📅 Periode OSIS       | Tab terpisah, arsip dapat dibuka, dan bulan berjalan dibuat otomatis |
 | 📱 Responsive Design  | Mendukung desktop dan mobile                |
 | ⚡ Real-Time Update    | Riwayat diperbarui setelah transaksi        |
+
+Waktu pada **Catatan Terbaru** dicatat oleh Apps Script saat transaksi berhasil
+disimpan, bukan diambil dari tanggal transaksi atau posisi baris di spreadsheet.
+Karena catatan lama tidak menyimpan waktu input, log yang akurat hanya tersedia
+untuk transaksi yang ditambahkan setelah pembaruan Apps Script diterapkan.
 
 Area **Kelola Data** meminta password sebelum dapat dibuka. Proxy API juga
 memverifikasi password untuk setiap permintaan perubahan, sehingga kontrolnya

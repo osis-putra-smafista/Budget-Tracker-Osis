@@ -105,7 +105,8 @@
 
     <div id="reportSection" class="app-section">
       <div class="report-layout">
-        <aside class="dashboard-sidebar" aria-label="Navigasi laporan">
+        <aside class="dashboard-sidebar" aria-labelledby="dashboardNavHeading">
+          <h2 class="dashboard-nav-heading" id="dashboardNavHeading">Navigasi Laporan</h2>
           <button
             type="button"
             class="report-menu-toggle"
@@ -120,8 +121,8 @@
           </button>
           <nav class="dashboard-nav" id="dashboardNav">
             <a href="#reportOverview">Laporan Keuangan</a>
-            <a href="#reportChart">Grafik Pemasukan &amp; Pengeluaran</a>
             <a href="#reportRecentActivity">Catatan Terbaru</a>
+            <a href="#reportChart">Grafik Pemasukan &amp; Pengeluaran</a>
             <a href="#reportHistory">Riwayat Catatan Transaksi</a>
           </nav>
         </aside>
@@ -162,7 +163,7 @@
         <div class="recent-activity-header">
           <div>
             <h2 id="recentActivityTitle">Catatan Terbaru</h2>
-            <p>Transaksi terbaru pada periode ini, beserta nama penginputnya.</p>
+            <p>Dua catatan yang terakhir dimasukkan, diurutkan berdasarkan waktu input.</p>
           </div>
         </div>
         <ol class="recent-activity-list" id="recentActivityList" aria-live="polite">

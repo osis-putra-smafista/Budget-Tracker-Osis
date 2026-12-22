@@ -959,7 +959,13 @@ async function loadRingkasan(period, requestId) {
 
     setSummaryLoading(false);
 
-    renderRecentActivity(summary.transaksi);
+    if (Array.isArray(summary.aktivitasTerbaru)) {
+      renderRecentActivity(summary.aktivitasTerbaru);
+    } else {
+      setRecentActivityMessage(
+        'Log waktu input belum tersedia. Perbarui deployment Apps Script.'
+      );
+    }
     renderTransactions(summary.transaksi);
     renderReportTransactions(summary.transaksi);
     renderFinancialReport();
@@ -991,29 +997,27 @@ async function loadRingkasan(period, requestId) {
 
 }
 
-function renderRecentActivity(transaksi) {
+function renderRecentActivity(activities) {
   const recentActivityList =
     document.getElementById('recentActivityList');
-  const recentTransactions = transaksi
+  if (activities.some(function(item) {
+    return !item || !Number.isFinite(Date.parse(item.createdAt));
+  })) {
+    setRecentActivityMessage('Waktu input pada data catatan terbaru tidak valid.');
+    return;
+  }
+
+  const recentTransactions = activities
     .slice()
     .sort(function(first, second) {
-      const firstDate = String(first.tanggalISO || '');
-      const secondDate = String(second.tanggalISO || '');
-
-      if (firstDate && secondDate && firstDate !== secondDate) {
-        return secondDate.localeCompare(firstDate);
-      }
-
-      if (firstDate !== secondDate) {
-        return firstDate ? -1 : 1;
-      }
-
-      return Number(second.row || 0) - Number(first.row || 0);
+      return Date.parse(second.createdAt) - Date.parse(first.createdAt);
     })
-    .slice(0, 5);
+    .slice(0, 2);
 
   if (recentTransactions.length === 0) {
-    setRecentActivityMessage('Belum ada catatan transaksi pada periode ini.');
+    setRecentActivityMessage(
+      'Belum ada catatan yang ditambahkan setelah log waktu input diaktifkan.'
+    );
     return;
   }
 
@@ -1026,6 +1030,13 @@ function renderRecentActivity(transaksi) {
       ? 'amount-positive'
       : 'amount-negative';
     const keterangan = String(item.keterangan || '').trim();
+    const waktuInput = new Date(item.createdAt).toLocaleString('id-ID', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
 
     return `
       <li class="recent-activity-item">
@@ -1038,7 +1049,8 @@ function renderRecentActivity(transaksi) {
             ? `<p class="recent-activity-note">${escapeHTML(keterangan)}</p>`
             : ''}
           <div class="recent-activity-meta">
-            <span>${escapeHTML(item.tanggal || 'Tanggal tidak tersedia')}</span>
+            <span>Dimasukkan ${escapeHTML(waktuInput)}</span>
+            <span>Tanggal transaksi ${escapeHTML(item.tanggal || 'tidak tersedia')}</span>
             <span>Diinput oleh <strong>${escapeHTML(item.diinputOleh || 'Tidak diketahui')}</strong></span>
           </div>
         </div>

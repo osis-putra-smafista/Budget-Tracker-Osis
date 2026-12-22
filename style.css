@@ -300,6 +300,13 @@ body {
   background: var(--surface);
 }
 
+.dashboard-nav-heading {
+  margin: 0 0 2px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
 .dashboard-nav {
   display: grid;
   gap: 5px;
@@ -1770,6 +1777,10 @@ td [data-edit-field] {
     min-height: 0;
     gap: 8px;
     padding: 9px;
+  }
+
+  .dashboard-nav-heading {
+    display: none;
   }
 
   .dashboard-nav {
