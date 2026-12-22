@@ -109,7 +109,9 @@ baru (contoh: `Keuangan 2027-2028`) dengan template, lalu memilih periode baru.
 Tab baru hanya berisi bulan kalender saat tombol ditekan; bulan berikutnya
 dibuat otomatis ketika waktunya tiba. Jangan mengganti nama tab periode secara
 manual. Pengaturan tema dan nama penginput otomatis hanya tersimpan di
-localStorage perangkat/browser pengguna.
+localStorage perangkat/browser pengguna. Halaman Pengaturan dibuka dari tab
+utama aplikasi dan menampilkan semua preferensi serta kontrol periode dalam
+kartu-kartu terpisah, bukan di sidebar laporan.
 
 Undo hanya tersedia untuk tab periode terbaru yang nilai, rumus, dan strukturnya
 masih sama persis dengan snapshot saat tab dibuat. Perubahan apa pun membuat

@@ -97,6 +97,9 @@ const sectionLaporan =
 const sectionKelolaData =
   document.getElementById('managementSection');
 
+const sectionSettings =
+  document.getElementById('settingsSection');
+
 const reportFilterBulan =
   document.getElementById('reportFilterBulan');
 
@@ -255,9 +258,11 @@ function setSettingsStatus(message) {
 }
 
 document.getElementById('btnSettings').addEventListener('click', function() {
-  const panel = document.getElementById('settingsPanel');
-  panel.hidden = !panel.hidden;
-  this.setAttribute('aria-expanded', String(!panel.hidden));
+  if (periodActionRequested) {
+    periodActionRequested = '';
+    setSettingsStatus('Tindakan periode dibatalkan.');
+  }
+  showSection(sectionSettings);
 });
 
 document.getElementById('btnThemeToggle').addEventListener('click', function() {
@@ -1628,23 +1633,18 @@ window.addEventListener('resize', function() {
 function showSection(section) {
   sectionLaporan.hidden = section !== sectionLaporan;
   sectionKelolaData.hidden = section !== sectionKelolaData;
+  sectionSettings.hidden = section !== sectionSettings;
 
-  document.getElementById('btnLaporan').classList.toggle(
-    'is-active',
-    section === sectionLaporan
-  );
-  document.getElementById('btnKelolaData').classList.toggle(
-    'is-active',
-    section === sectionKelolaData
-  );
-  document.getElementById('btnLaporan').setAttribute(
-    'aria-pressed',
-    String(section === sectionLaporan)
-  );
-  document.getElementById('btnKelolaData').setAttribute(
-    'aria-pressed',
-    String(section === sectionKelolaData)
-  );
+  [
+    ['btnLaporan', sectionLaporan],
+    ['btnKelolaData', sectionKelolaData],
+    ['btnSettings', sectionSettings]
+  ].forEach(function(item) {
+    const button = document.getElementById(item[0]);
+    const isActive = section === item[1];
+    button.classList.toggle('is-active', isActive);
+    button.setAttribute('aria-pressed', String(isActive));
+  });
 }
 
 function showManagementContent() {
