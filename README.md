@@ -15,7 +15,7 @@
 [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript\&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![Google Apps Script](https://img.shields.io/badge/Google%20Apps%20Script-4285F4?logo=google\&logoColor=white)](https://script.google.com/)
 [![Google Sheets](https://img.shields.io/badge/Google%20Sheets-34A853?logo=googlesheets\&logoColor=white)](https://www.google.com/sheets/about/)
-[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-222222?logo=githubpages\&logoColor=white)](https://pages.github.com/)
+[![Cloudflare Pages](https://img.shields.io/badge/Cloudflare%20Pages-F38020?logo=cloudflarepages\&logoColor=white)](https://pages.cloudflare.com/)
 
 <br>
 
@@ -113,8 +113,8 @@ penginput otomatis hanya tersimpan di localStorage perangkat/browser pengguna.
 
 | Frontend   | Backend            | Database          | Deployment     |
 | ---------- | ------------------ | ----------------- | -------------- |
-| HTML       | Google Apps Script | Google Sheets     | GitHub Pages   |
-| CSS        | JavaScript API     | Cloud Spreadsheet | GitHub Actions |
+| HTML       | Google Apps Script | Google Sheets     | Cloudflare Pages |
+| CSS        | JavaScript API     | Cloud Spreadsheet | Pages Functions |
 | JavaScript | Web App            | Google Cloud      | CI/CD          |
 
 </div>
@@ -146,9 +146,8 @@ Google Sheets
 ### Deployment
 
 ```text
-GitHub
-GitHub Actions
-GitHub Pages
+Cloudflare Pages
+Cloudflare Pages Functions
 ```
 
 ---
@@ -214,14 +213,11 @@ W-->>U: Update Riwayat & Saldo
 ├── assets/
 │   └── logo_OSIS_SMAFISTA.png
 │
-├── config.example.js
-├── config.js
+├── functions/
+│   └── api.js
+├── build.mjs
+├── package.json
 ├── .gitignore
-│
-├── .github/
-│   └── workflows/
-│       └── deploy-pages.yml
-│
 └── README.md
 ```
 
@@ -233,10 +229,10 @@ W-->>U: Update Riwayat & Saldo
 | `style.css`         | Styling dan responsive layout         |
 | `script.js`         | Logika aplikasi dan API communication |
 | `assets/`           | Logo dan aset visual                  |
-| `config.example.js` | Template konfigurasi API              |
-| `config.js`         | Konfigurasi lokal                     |
+| `functions/api.js`  | Proxy API Cloudflare Pages             |
+| `build.mjs`         | Menyalin aplikasi ke folder `dist`      |
+| `package.json`      | Perintah build                          |
 | `.gitignore`        | File yang tidak di-track Git          |
-| `deploy-pages.yml`  | Workflow GitHub Pages                 |
 | `README.md`         | Dokumentasi project                   |
 
 ---
@@ -259,27 +255,9 @@ cd NAMA-REPOSITORY
 
 ## 2️⃣ Setup Configuration
 
-Salin file:
-
-```text
-config.example.js
-```
-
-Menjadi:
-
-```text
-config.js
-```
-
-Kemudian isi URL Google Apps Script:
-
-```js
-window.APP_CONFIG = {
-    API_URL: "URL_GOOGLE_APPS_SCRIPT_MILIKMU"
-};
-```
-
-> ⚠️ Jangan mengunggah `config.js` ke repository public.
+Website mengirim request ke `/api`; Cloudflare Pages Function pada
+`functions/api.js` meneruskannya ke Google Apps Script. Atur URL Apps Script
+dan password pengelolaan di Cloudflare Pages, bukan pada `config.js`.
 
 ---
 
@@ -423,127 +401,32 @@ Contoh payload:
 
 # 🔐 Configuration & Security
 
-Project menggunakan file konfigurasi:
+Frontend memanggil `/api`; Cloudflare Pages Function di `functions/api.js`
+meneruskan request tersebut ke Google Apps Script. Karena itu, konfigurasi
+backend harus diatur pada project Cloudflare Pages.
 
-```text
-config.js
-```
+Di Cloudflare Dashboard buka **Workers & Pages** → project → **Settings** →
+**Variables and Secrets**. Tambahkan kedua variable berikut untuk environment
+**Production** dan, jika digunakan, **Preview**:
 
-File tersebut dimasukkan ke `.gitignore`:
+| Nama | Jenis | Nilai |
+| --- | --- | --- |
+| `APPS_SCRIPT_URL` | Text | URL Web App Apps Script terbaru, biasanya berakhiran `/exec` |
+| `EDIT_PASSWORD` | Secret | Password untuk membuka dan mengubah Kelola Data |
 
-```gitignore
-config.js
-```
+`APPS_SCRIPT_URL` adalah URL backend Apps Script. `EDIT_PASSWORD` adalah
+password terpisah yang diverifikasi oleh Cloudflare Function; memperbarui URL
+Apps Script tidak otomatis mengatur password ini. Jangan membagikan atau
+menyimpan nilai password di repository.
 
-Template konfigurasi tersedia melalui:
+Setelah menyimpan atau mengubah variable, lakukan **redeploy** deployment
+Cloudflare Pages. Jika hanya `API_URL` yang pernah dibuat, ganti dengan nama
+`APPS_SCRIPT_URL` yang digunakan oleh `functions/api.js`.
 
-```text
-config.example.js
-```
+## 🚀 Deployment ke Cloudflare Pages
 
----
-
-## GitHub Secret
-
-Saat deployment, URL API dapat disimpan sebagai Repository Secret:
-
-```text
-Name: API_URL
-Value: URL Google Apps Script
-```
-
-Workflow GitHub Actions dapat membuat `config.js` secara otomatis menggunakan secret tersebut.
-
-> ⚠️ **Important:** URL API yang digunakan oleh frontend pada akhirnya tetap dapat terlihat melalui browser karena website harus mengakses endpoint tersebut.
-
-Karena itu, jangan menganggap URL API sebagai sistem keamanan utama.
-
-Keamanan data sebaiknya diterapkan melalui:
-
-* Pengaturan akses Google Sheets.
-* Validasi request pada Google Apps Script.
-* Pembatasan akses backend.
-* Validasi data input.
-* Audit terhadap transaksi yang dilakukan.
-
----
-
-# 🚀 Deployment
-
-Project menggunakan:
-
-```text
-GitHub Repository
-        ↓
-GitHub Actions
-        ↓
-Generate config.js
-        ↓
-GitHub Pages
-```
-
-## Setup
-
-### 1. Push Project
-
-Push seluruh project ke GitHub.
-
----
-
-### 2. Add Repository Secret
-
-Buka:
-
-```text
-Settings
-→ Secrets and variables
-→ Actions
-```
-
-Tambahkan:
-
-```text
-API_URL
-```
-
-Isi dengan URL deployment Google Apps Script.
-
----
-
-### 3. Enable GitHub Pages
-
-Buka:
-
-```text
-Settings
-→ Pages
-```
-
-Pilih:
-
-```text
-Source: GitHub Actions
-```
-
----
-
-### 4. Deploy
-
-Push ke branch:
-
-```text
-main
-```
-
-GitHub Actions akan menjalankan workflow deployment secara otomatis.
-
-## Deployment ke Cloudflare Pages
-
-Cloudflare Pages tidak menjalankan workflow GitHub Actions. Gunakan build script bawaan project agar `config.js` dibuat saat proses build.
-
-### Pengaturan Build
-
-Pada Cloudflare Pages, pilih **Connect to Git** lalu atur:
+Hubungkan repository melalui **Workers & Pages** → **Create application** →
+**Pages** → **Connect to Git**, lalu atur:
 
 ```text
 Framework preset: None
@@ -551,29 +434,9 @@ Build command: npm run build
 Build output directory: dist
 ```
 
-### Menambahkan API URL
-
-Di project Cloudflare Pages, buka **Settings** > **Environment variables**. Tambahkan variable untuk environment **Production** dan **Preview**:
-
-```text
-Name: API_URL
-Value: URL deployment Google Apps Script
-```
-
-### Menambahkan password Kelola Data
-
-Tambahkan secret untuk environment **Production** dan **Preview** di pengaturan yang sama:
-
-```text
-Name: EDIT_PASSWORD
-Value: password Kelola Data yang sudah ditentukan
-```
-
-Gunakan jenis **Secret** bila tersedia, jangan masukkan nilai password ke file kode atau repository. Setelah secret disimpan, lakukan redeploy. Tanpa secret tersebut, API akan menolak verifikasi dan perubahan data.
-
-Setelah disimpan, lakukan redeploy. File `build.mjs` akan menyalin website ke folder `dist` dan membuat `dist/config.js` dari variable `API_URL`, sehingga koneksi ke Google Apps Script tetap berjalan.
-
-Alur deployment Cloudflare:
+Cloudflare Pages akan membangun folder `dist` dan menangani folder `functions/`
+sebagai Pages Functions. Push ke branch production akan memicu deployment
+otomatis jika integrasi Git Cloudflare sudah aktif.
 
 ```text
 GitHub Repository
@@ -582,7 +445,7 @@ Cloudflare Pages Build
         ↓
 npm run build
         ↓
-Generate dist/config.js
+dist/ + functions/api.js
         ↓
 Cloudflare Pages
 ```
