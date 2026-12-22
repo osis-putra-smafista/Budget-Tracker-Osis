@@ -428,7 +428,7 @@
           <p class="settings-description">Nama ini akan terisi otomatis saat menambahkan transaksi.</p>
           <label for="defaultInputName">Nama penginput</label>
           <input type="text" id="defaultInputName" maxlength="100" placeholder="Bendahara OSIS">
-          <button type="button" class="btn-secondary" id="btnSaveInputName">Simpan nama</button>
+          <button type="button" class="btn-secondary settings-primary-button" id="btnSaveInputName">Simpan nama</button>
         </section>
 
         <section class="settings-group" aria-labelledby="settingsPeriodTitle">
@@ -448,11 +448,12 @@
         </section>
 
         <section class="settings-group period-recovery-controls" id="periodRecoveryControls" aria-labelledby="settingsRecoveryTitle" hidden>
-          <h3 id="settingsRecoveryTitle">Pulihkan cadangan</h3>
-          <p class="settings-description">Kembalikan periode yang pernah di-undo atau dihapus.</p>
+          <h3 id="settingsRecoveryTitle">Pulihkan atau hapus cadangan</h3>
+          <p class="settings-description">Pulihkan cadangan, atau hapus permanen jika sudah tidak diperlukan.</p>
           <label for="periodRecoverySelect">Cadangan yang akan dipulihkan</label>
           <select id="periodRecoverySelect"></select>
-          <button type="button" class="btn-secondary" id="btnRestorePeriod">Pulihkan periode</button>
+          <button type="button" class="btn-secondary restore-period-button" id="btnRestorePeriod">Pulihkan periode</button>
+          <button type="button" class="btn-secondary delete-backup-button" id="btnDeleteBackup" disabled>Hapus cadangan terpilih</button>
         </section>
       </div>
 

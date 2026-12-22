@@ -116,6 +116,8 @@ const periodSelect =
   document.getElementById('periodSelect');
 const periodRecoverySelect =
   document.getElementById('periodRecoverySelect');
+const deleteBackupButton =
+  document.getElementById('btnDeleteBackup');
 const periodDeleteSelect =
   document.getElementById('periodDeleteSelect');
 const deletePeriodButton =
@@ -306,6 +308,7 @@ document.getElementById('btnUndoPeriod').addEventListener('click', function() {
 });
 
 periodDeleteSelect.addEventListener('change', updateDeletePeriodButton);
+periodRecoverySelect.addEventListener('change', updateRecoveryActionButtons);
 
 deletePeriodButton.addEventListener('click', function() {
   requestPeriodAction('delete');
@@ -313,6 +316,10 @@ deletePeriodButton.addEventListener('click', function() {
 
 document.getElementById('btnRestorePeriod').addEventListener('click', function() {
   requestPeriodAction('restore');
+});
+
+deleteBackupButton.addEventListener('click', function() {
+  requestPeriodAction('deleteBackup');
 });
 
 periodActionOverlay.addEventListener('keydown', function(event) {
@@ -443,6 +450,12 @@ async function requestPeriodAction(action) {
     showPeriodResult('Pilih cadangan', message, true);
     return;
   }
+  if (action === 'deleteBackup' && !periodRecoverySelect.value) {
+    const message = 'Pilih cadangan periode yang akan dihapus permanen.';
+    setSettingsStatus(message);
+    showPeriodResult('Pilih cadangan', message, true);
+    return;
+  }
   if (action === 'delete' && !periodDeleteSelect.value) {
     const message = 'Pilih periode yang akan dikeluarkan dari daftar aktif.';
     setSettingsStatus(message);
@@ -461,10 +474,15 @@ async function requestPeriodAction(action) {
       : action === 'delete'
         ? 'Keluarkan periode OSIS ' + selectedDeletePeriod +
           ' dari daftar aktif? Tab dan seluruh catatannya akan dipindahkan ke cadangan tersembunyi, bukan dihapus permanen. Periode dapat dipulihkan dari Pengaturan. Lanjutkan?'
-        : 'Pulihkan ' + selectedBackup.textContent +
-          ' sebagai tab periode yang dapat dibuka kembali? Isi catatan tidak akan diubah.';
+        : action === 'deleteBackup'
+          ? 'Hapus cadangan ' + selectedBackup.textContent +
+            ' secara permanen? Data tidak dapat dipulihkan setelah dihapus.'
+          : 'Pulihkan ' + selectedBackup.textContent +
+            ' sebagai tab periode yang dapat dibuka kembali? Isi catatan tidak akan diubah.';
   const confirmLabel = action === 'delete'
     ? 'Pindahkan ke cadangan'
+    : action === 'deleteBackup'
+      ? 'Hapus permanen'
     : action === 'restore'
       ? 'Pulihkan periode'
       : action === 'undo'
@@ -473,6 +491,8 @@ async function requestPeriodAction(action) {
   const confirmed = await showPeriodDecision(
     action === 'delete'
       ? 'Konfirmasi hapus periode'
+      : action === 'deleteBackup'
+        ? 'Konfirmasi hapus permanen'
       : action === 'restore'
         ? 'Konfirmasi pemulihan'
         : action === 'undo'
@@ -481,18 +501,25 @@ async function requestPeriodAction(action) {
     message,
     confirmLabel,
     'Batal',
-    action === 'delete'
+    action === 'delete' || action === 'deleteBackup'
   );
   if (!confirmed) {
     return;
   }
 
-  const requiresFreshPassword = action === 'delete';
+  const requiresFreshPassword =
+    action === 'delete' || action === 'deleteBackup';
   if (!passwordKelola || requiresFreshPassword) {
     periodActionRequested = action;
     const continueToPassword = await showPeriodDecision(
       'Password diperlukan',
-      'Untuk ' + (action === 'delete' ? 'menghapus periode' : 'melanjutkan tindakan ini') +
+      'Untuk ' + (
+        action === 'delete'
+          ? 'menghapus periode'
+          : action === 'deleteBackup'
+            ? 'menghapus cadangan secara permanen'
+            : 'melanjutkan tindakan ini'
+      ) +
         ', masukkan password Kelola Data. Setelah diverifikasi, proses akan berjalan dan ditampilkan di layar.',
       'Buka Kelola Data',
       'Batal'
@@ -526,14 +553,22 @@ function updateUndoPeriodButton(periodLabel) {
 function updatePeriodRecoveryOptions(recoveryPeriods) {
   const controls = document.getElementById('periodRecoveryControls');
   const backups = Array.isArray(recoveryPeriods) ? recoveryPeriods : [];
-  periodRecoverySelect.replaceChildren();
+  periodRecoverySelect.replaceChildren(
+    new Option('Pilih cadangan...', '')
+  );
   backups.forEach(function(backup) {
     periodRecoverySelect.add(
       new Option(backup.label, backup.backupSheetName)
     );
   });
   controls.hidden = backups.length === 0;
-  document.getElementById('btnRestorePeriod').disabled = backups.length === 0;
+  updateRecoveryActionButtons();
+}
+
+function updateRecoveryActionButtons() {
+  const noSelection = !periodRecoverySelect.value;
+  document.getElementById('btnRestorePeriod').disabled = noSelection;
+  deleteBackupButton.disabled = noSelection;
 }
 
 function updatePeriodDeletionOptions(periods) {
@@ -636,6 +671,7 @@ async function executePeriodAction(action) {
   const createButton = document.getElementById('btnCreatePeriod');
   const undoButton = document.getElementById('btnUndoPeriod');
   const restoreButton = document.getElementById('btnRestorePeriod');
+  deleteBackupButton.disabled = true;
   periodActionInProgress = true;
   createButton.disabled = true;
   undoButton.disabled = true;
@@ -646,6 +682,8 @@ async function executePeriodAction(action) {
     ? 'Menambahkan periode'
     : action === 'delete'
       ? 'Menghapus periode'
+      : action === 'deleteBackup'
+        ? 'Menghapus cadangan'
       : action === 'undo'
         ? 'Menjalankan undo'
         : 'Memulihkan periode';
@@ -653,6 +691,8 @@ async function executePeriodAction(action) {
     ? 'Sedang membuat tab periode dan menyiapkan bulan berjalan. Mohon tunggu.'
     : action === 'delete'
       ? 'Sedang memindahkan tab periode ke cadangan dan memperbarui daftar periode. Mohon tunggu.'
+      : action === 'deleteBackup'
+        ? 'Sedang menghapus cadangan secara permanen. Mohon tunggu.'
       : action === 'undo'
         ? 'Sedang memeriksa keamanan lalu memindahkan periode ke cadangan. Mohon tunggu.'
         : 'Sedang mengembalikan tab periode dari cadangan. Mohon tunggu.';
@@ -666,7 +706,9 @@ async function executePeriodAction(action) {
         ? 'undoPeriodeTerbaru'
         : action === 'delete'
           ? 'hapusPeriode'
-          : 'pulihkanPeriodeUndo';
+          : action === 'deleteBackup'
+            ? 'hapusCadanganPeriode'
+            : 'pulihkanPeriodeUndo';
     const response = await fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -676,7 +718,7 @@ async function executePeriodAction(action) {
         period: action === 'delete'
           ? periodDeleteSelect.value
           : undefined,
-        backupSheetName: action === 'restore'
+        backupSheetName: action === 'restore' || action === 'deleteBackup'
           ? periodRecoverySelect.value
           : undefined
       })
@@ -691,6 +733,8 @@ async function executePeriodAction(action) {
             ? 'Gagal melakukan undo periode.'
             : action === 'delete'
               ? 'Gagal menghapus periode.'
+              : action === 'deleteBackup'
+                ? 'Gagal menghapus cadangan.'
               : 'Gagal memulihkan periode dari cadangan.')
       );
     }
@@ -733,7 +777,7 @@ async function executePeriodAction(action) {
     createButton.disabled = false;
     undoButton.disabled = false;
     updateDeletePeriodButton();
-    restoreButton.disabled = periodRecoverySelect.options.length === 0;
+    updateRecoveryActionButtons();
   }
 }
 

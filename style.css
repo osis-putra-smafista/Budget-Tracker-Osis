@@ -42,6 +42,25 @@ body[data-theme="dark"] .delete-period-button:not(:disabled) {
   color: #ff9aa3;
 }
 
+body[data-theme="dark"] .delete-backup-button:not(:disabled) {
+  border-color: #70404a;
+  background: #352329;
+  color: #ff9aa3;
+}
+
+body[data-theme="dark"] .settings-primary-button,
+body[data-theme="dark"] .create-period-button {
+  border-color: #1769aa;
+  background: #1769aa;
+  color: #fff;
+}
+
+body[data-theme="dark"] .restore-period-button:not(:disabled) {
+  border-color: #11845b;
+  background: #11845b;
+  color: #fff;
+}
+
 body[data-theme="dark"] .summary-card-balance {
   border-color: #315947;
   background: #192d27;
@@ -400,16 +419,30 @@ body {
   margin-top: 5px;
 }
 
+.settings-primary-button,
+.create-period-button {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: #fff;
+}
+
+.restore-period-button:not(:disabled) {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff;
+}
+
 .undo-period-button:not([hidden]) {
   border-color: #efc7cb;
   background: #fff5f5;
   color: #a8323c;
 }
 
-.delete-period-button:not(:disabled) {
-  border-color: #efc7cb;
-  background: #fff5f5;
-  color: #a8323c;
+.delete-period-button:not(:disabled),
+.delete-backup-button:not(:disabled) {
+  border-color: #b83240;
+  background: #b83240;
+  color: #fff;
 }
 
 .report-content {
