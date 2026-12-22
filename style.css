@@ -93,6 +93,11 @@ body[data-theme="dark"] .popup-box {
   color: var(--ink);
 }
 
+body[data-theme="dark"] .period-action-dialog {
+  background: var(--surface);
+  color: var(--ink);
+}
+
 body[data-theme="dark"] .amount-positive {
   color: #52c796;
 }
@@ -336,6 +341,32 @@ body {
   padding: 8px 4px 2px;
 }
 
+.settings-group {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 11px;
+}
+
+.settings-group:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.settings-group h3 {
+  margin: 0;
+  color: var(--navy);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.settings-description {
+  margin: -3px 0 1px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
 .settings-panel[hidden] {
   display: none;
 }
@@ -361,9 +392,6 @@ body {
 
 .period-recovery-controls {
   display: grid;
-  gap: 8px;
-  border-top: 1px solid var(--line);
-  padding-top: 9px;
 }
 
 .period-recovery-controls[hidden] {
@@ -384,17 +412,15 @@ body {
   color: #a8323c;
 }
 
-.period-delete-controls {
-  display: grid;
-  gap: 8px;
-  border-top: 1px solid var(--line);
-  padding-top: 9px;
-}
-
 .delete-period-button:not(:disabled) {
   border-color: #efc7cb;
   background: #fff5f5;
   color: #a8323c;
+}
+
+.settings-status {
+  border-top: 1px solid var(--line);
+  padding-top: 9px;
 }
 
 .report-content {
@@ -1138,6 +1164,119 @@ td [data-edit-field] {
 
   padding: 20px;
 
+}
+
+.period-action-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(16, 42, 67, 0.62);
+  backdrop-filter: blur(4px);
+}
+
+.period-action-overlay[hidden] {
+  display: none;
+}
+
+.period-action-dialog {
+  width: min(100%, 440px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 26px;
+  background: var(--surface);
+  color: var(--ink);
+  text-align: center;
+  box-shadow: 0 22px 70px rgba(0, 0, 0, 0.28);
+}
+
+.period-action-dialog h2 {
+  margin: 0 0 9px;
+  color: var(--navy);
+  font-size: 20px;
+}
+
+.period-action-dialog p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.period-action-symbol {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 15px;
+  place-items: center;
+  border-radius: 50%;
+  background: #e8f2fb;
+  color: var(--blue-dark);
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.period-action-symbol.is-danger {
+  background: #fff0f0;
+  color: #a8323c;
+}
+
+.period-action-symbol.is-success {
+  background: #e8f7ef;
+  color: var(--green);
+}
+
+.period-action-spinner {
+  margin-bottom: 18px;
+}
+
+.period-action-dialog .spinner[hidden] {
+  display: none;
+}
+
+.period-action-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.period-action-cancel,
+.period-action-confirm {
+  min-width: 112px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 10px 14px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.period-action-confirm {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: #fff;
+}
+
+.period-action-confirm.is-danger {
+  border-color: #b83240;
+  background: #b83240;
+}
+
+.period-action-cancel:focus-visible,
+.period-action-confirm:focus-visible {
+  outline: 3px solid rgba(23, 105, 170, 0.3);
+  outline-offset: 2px;
+}
+
+.period-action-cancel[hidden],
+.period-action-confirm[hidden] {
+  display: none;
 }
 
 

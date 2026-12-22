@@ -101,24 +101,40 @@
               Pengaturan
             </button>
             <div class="settings-panel" id="settingsPanel" hidden>
-              <button type="button" class="btn-secondary theme-toggle" id="btnThemeToggle">Aktifkan mode gelap</button>
-              <label for="defaultInputName">Nama penginput otomatis</label>
-              <input type="text" id="defaultInputName" maxlength="100" placeholder="Bendahara OSIS">
-              <button type="button" class="btn-secondary" id="btnSaveInputName">Simpan nama</button>
-              <button type="button" class="btn-secondary create-period-button" id="btnCreatePeriod">Buat periode OSIS berikutnya</button>
-              <button type="button" class="btn-secondary undo-period-button" id="btnUndoPeriod" hidden>Undo periode terbaru</button>
-              <div class="period-delete-controls">
-                <label for="periodDeleteSelect">Pilih periode yang akan dihapus</label>
+              <section class="settings-group" aria-labelledby="settingsAppearanceTitle">
+                <h3 id="settingsAppearanceTitle">Tampilan</h3>
+                <p class="settings-description">Pilih tema yang nyaman untuk perangkat ini.</p>
+                <button type="button" class="btn-secondary theme-toggle" id="btnThemeToggle">Aktifkan mode gelap</button>
+              </section>
+              <section class="settings-group" aria-labelledby="settingsInputTitle">
+                <h3 id="settingsInputTitle">Nama penginput</h3>
+                <p class="settings-description">Nama ini terisi otomatis saat mencatat transaksi.</p>
+                <label for="defaultInputName">Nama otomatis</label>
+                <input type="text" id="defaultInputName" maxlength="100" placeholder="Bendahara OSIS">
+                <button type="button" class="btn-secondary" id="btnSaveInputName">Simpan nama</button>
+              </section>
+              <section class="settings-group" aria-labelledby="settingsPeriodTitle">
+                <h3 id="settingsPeriodTitle">Periode OSIS</h3>
+                <p class="settings-description">Buat periode berikutnya atau batalkan periode terbaru yang belum berubah.</p>
+                <button type="button" class="btn-secondary create-period-button" id="btnCreatePeriod">Buat periode OSIS berikutnya</button>
+                <button type="button" class="btn-secondary undo-period-button" id="btnUndoPeriod" hidden>Undo periode terbaru</button>
+              </section>
+              <section class="settings-group" aria-labelledby="settingsDeleteTitle">
+                <h3 id="settingsDeleteTitle">Hapus periode</h3>
+                <p class="settings-description">Periode yang dihapus disimpan sebagai cadangan dan masih dapat dipulihkan.</p>
+                <label for="periodDeleteSelect">Pilih periode</label>
                 <select id="periodDeleteSelect"></select>
                 <button type="button" class="btn-secondary delete-period-button" id="btnDeletePeriod" disabled>Hapus periode terpilih</button>
                 <p class="settings-note" id="periodDeleteNote">Periode akan dipindahkan ke cadangan tersembunyi dan dapat dipulihkan.</p>
-              </div>
-              <div class="period-recovery-controls" id="periodRecoveryControls" hidden>
-                <label for="periodRecoverySelect">Cadangan periode yang dapat dipulihkan</label>
+              </section>
+              <section class="settings-group period-recovery-controls" id="periodRecoveryControls" aria-labelledby="settingsRecoveryTitle" hidden>
+                <h3 id="settingsRecoveryTitle">Pulihkan cadangan</h3>
+                <p class="settings-description">Kembalikan periode yang pernah di-undo atau dihapus.</p>
+                <label for="periodRecoverySelect">Pilih cadangan</label>
                 <select id="periodRecoverySelect"></select>
-                <button type="button" class="btn-secondary" id="btnRestorePeriod">Pulihkan cadangan</button>
-              </div>
-              <p class="settings-note" id="settingsStatus" role="status" aria-live="polite"></p>
+                <button type="button" class="btn-secondary" id="btnRestorePeriod">Pulihkan periode</button>
+              </section>
+              <p class="settings-note settings-status" id="settingsStatus" role="status" aria-live="polite"></p>
             </div>
           </div>
         </aside>
@@ -523,7 +539,26 @@
 
   </div>
 
-
+  <div id="periodActionOverlay" class="period-action-overlay" hidden>
+    <section
+      class="period-action-dialog"
+      role="dialog"
+      tabindex="-1"
+      aria-modal="true"
+      aria-labelledby="periodActionTitle"
+      aria-describedby="periodActionMessage"
+      aria-busy="false"
+    >
+      <div id="periodActionSpinner" class="spinner period-action-spinner" hidden></div>
+      <div id="periodActionSymbol" class="period-action-symbol" aria-hidden="true">!</div>
+      <h2 id="periodActionTitle">Konfirmasi tindakan</h2>
+      <p id="periodActionMessage" aria-live="polite"></p>
+      <div class="period-action-buttons">
+        <button type="button" class="period-action-cancel" id="periodActionCancel">Batal</button>
+        <button type="button" class="period-action-confirm" id="periodActionConfirm">Lanjutkan</button>
+      </div>
+    </section>
+  </div>
 
   <!-- =========================
        KONFIRMASI HAPUS

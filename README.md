@@ -117,9 +117,10 @@ Undo ditolak. Undo memindahkan tab ke cadangan tersembunyi, bukan menghapusnya;
 cadangan dapat dipulihkan dari Pengaturan. Dari Pengaturan, periode mana pun
 dapat dikeluarkan dari daftar aktif; tab dan catatannya juga dipindahkan ke
 cadangan tersembunyi dan dapat dipulihkan. Periode aktif terakhir tidak dapat
-dihapus. Jika respons jaringan tidak
-memastikan hasil aksi, website memuat ulang daftar periode dan memperingatkan
-pengguna agar memeriksa hasilnya sebelum mencoba lagi. Respons baca dari
+dihapus. Tindakan periode menampilkan konfirmasi dan status proses melalui
+dialog aplikasi; penghapusan meminta verifikasi password baru. Jika respons
+jaringan tidak memastikan hasil aksi, website memuat ulang daftar periode dan
+memperingatkan pengguna agar memeriksa hasilnya sebelum mencoba lagi. Respons baca dari
 periode lama yang datang terlambat diabaikan setelah pengguna berpindah periode.
 
 ---

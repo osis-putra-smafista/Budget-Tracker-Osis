@@ -117,6 +117,20 @@ const periodDeleteSelect =
   document.getElementById('periodDeleteSelect');
 const deletePeriodButton =
   document.getElementById('btnDeletePeriod');
+const periodActionOverlay =
+  document.getElementById('periodActionOverlay');
+const periodActionTitle =
+  document.getElementById('periodActionTitle');
+const periodActionMessage =
+  document.getElementById('periodActionMessage');
+const periodActionSpinner =
+  document.getElementById('periodActionSpinner');
+const periodActionSymbol =
+  document.getElementById('periodActionSymbol');
+const periodActionCancel =
+  document.getElementById('periodActionCancel');
+const periodActionConfirm =
+  document.getElementById('periodActionConfirm');
 
 let rowYangAkanDihapus = null;
 let periodYangAkanDihapus = '';
@@ -131,6 +145,7 @@ let ringkasanDimuat = false;
 let namaPenginputDefault = DEFAULT_INPUT_NAME;
 let periodActionRequested = '';
 let periodActionInProgress = false;
+let periodDialogPreviousFocus = null;
 
 
 /* =========================================
@@ -208,10 +223,15 @@ function updatePeriodLabel(period) {
   document.title = 'Budget Tracker OSIS ' + label;
 }
 
-periodSelect.addEventListener('change', function() {
+periodSelect.addEventListener('change', async function() {
   if (
     riwayatBody.querySelector('[data-edit-field]') &&
-    !window.confirm('Perubahan edit yang belum disimpan akan dibuang. Lanjutkan ganti periode?')
+    !await showPeriodDecision(
+      'Perubahan belum disimpan',
+      'Jika periode diganti, perubahan edit ini akan dibuang. Tetap ganti periode?',
+      'Ganti periode',
+      'Tetap di sini'
+    )
   ) {
     periodSelect.value = selectedPeriod;
     return;
@@ -290,17 +310,138 @@ document.getElementById('btnRestorePeriod').addEventListener('click', function()
   requestPeriodAction('restore');
 });
 
-function requestPeriodAction(action) {
+periodActionOverlay.addEventListener('keydown', function(event) {
+  if (event.key === 'Tab') {
+    const dialog = periodActionOverlay.querySelector('[role="dialog"]');
+    const focusable = Array.prototype.slice.call(
+      dialog.querySelectorAll(
+        'button:not([hidden]):not(:disabled), [href], input:not([hidden]), select:not([hidden]), textarea:not([hidden])'
+      )
+    );
+    if (!focusable.length) {
+      event.preventDefault();
+      dialog.focus();
+      return;
+    }
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+    return;
+  }
+
+  if (
+    event.key === 'Escape' &&
+    !periodActionSpinner.hidden &&
+    periodActionCancel.hidden
+  ) {
+    event.preventDefault();
+    return;
+  }
+  if (event.key === 'Escape' && !periodActionCancel.hidden) {
+    event.preventDefault();
+    periodActionCancel.click();
+  }
+});
+
+function openPeriodDialog(title, message, options) {
+  const isOpening = periodActionOverlay.hidden;
+  if (isOpening) {
+    periodDialogPreviousFocus = document.activeElement;
+  }
+  periodActionTitle.textContent = title;
+  periodActionMessage.textContent = message;
+  periodActionOverlay.hidden = false;
+  periodActionOverlay.querySelector('[role="dialog"]')
+    .setAttribute('aria-busy', String(Boolean(options.busy)));
+  periodActionSpinner.hidden = !options.busy;
+  periodActionSymbol.hidden = Boolean(options.busy);
+  periodActionSymbol.textContent = options.symbol || '!';
+  periodActionSymbol.classList.toggle('is-danger', Boolean(options.danger));
+  periodActionSymbol.classList.toggle('is-success', Boolean(options.success));
+  periodActionCancel.hidden = !options.cancelLabel || Boolean(options.busy);
+  periodActionCancel.textContent = options.cancelLabel || 'Batal';
+  periodActionConfirm.hidden = Boolean(options.busy);
+  periodActionConfirm.textContent = options.confirmLabel || 'Lanjutkan';
+  periodActionConfirm.classList.toggle('is-danger', Boolean(options.danger));
+  if (isOpening) {
+    periodActionOverlay.querySelector('[role="dialog"]').focus();
+  }
+}
+
+function closePeriodDialog() {
+  periodActionOverlay.hidden = true;
+  const previousFocus = periodDialogPreviousFocus;
+  periodDialogPreviousFocus = null;
+  if (previousFocus && document.contains(previousFocus)) {
+    previousFocus.focus();
+  }
+}
+
+function showPeriodDecision(
+  title,
+  message,
+  confirmLabel,
+  cancelLabel,
+  danger
+) {
+  openPeriodDialog(title, message, {
+    confirmLabel: confirmLabel,
+    cancelLabel: cancelLabel,
+    danger: danger
+  });
+  return new Promise(function(resolve) {
+    periodActionCancel.onclick = function() {
+      closePeriodDialog();
+      resolve(false);
+    };
+    periodActionConfirm.onclick = function() {
+      closePeriodDialog();
+      resolve(true);
+    };
+    (danger ? periodActionCancel : periodActionConfirm).focus();
+  });
+}
+
+function showPeriodProgress(title, message) {
+  openPeriodDialog(title, message, { busy: true });
+}
+
+function showPeriodResult(title, message, isError) {
+  openPeriodDialog(title, message, {
+    confirmLabel: 'Tutup',
+    success: !isError,
+    danger: Boolean(isError),
+    symbol: isError ? '!' : '✓'
+  });
+  periodActionCancel.hidden = true;
+  periodActionConfirm.onclick = closePeriodDialog;
+  periodActionConfirm.focus();
+}
+
+async function requestPeriodAction(action) {
   if (action === 'undo' && !undoablePeriod) {
-    setSettingsStatus('Tidak ada periode OSIS kosong yang aman untuk di-undo.');
+    const message = 'Tidak ada periode terbaru yang aman untuk di-undo.';
+    setSettingsStatus(message);
+    showPeriodResult('Undo tidak tersedia', message, true);
     return;
   }
   if (action === 'restore' && !periodRecoverySelect.value) {
-    setSettingsStatus('Pilih cadangan periode yang akan dipulihkan.');
+    const message = 'Pilih cadangan periode yang akan dipulihkan.';
+    setSettingsStatus(message);
+    showPeriodResult('Pilih cadangan', message, true);
     return;
   }
   if (action === 'delete' && !periodDeleteSelect.value) {
-    setSettingsStatus('Pilih periode yang akan dikeluarkan dari daftar aktif.');
+    const message = 'Pilih periode yang akan dikeluarkan dari daftar aktif.';
+    setSettingsStatus(message);
+    showPeriodResult('Pilih periode', message, true);
     return;
   }
 
@@ -317,13 +458,50 @@ function requestPeriodAction(action) {
           ' dari daftar aktif? Tab dan seluruh catatannya akan dipindahkan ke cadangan tersembunyi, bukan dihapus permanen. Periode dapat dipulihkan dari Pengaturan. Lanjutkan?'
         : 'Pulihkan ' + selectedBackup.textContent +
           ' sebagai tab periode yang dapat dibuka kembali? Isi catatan tidak akan diubah.';
-  if (!window.confirm(message)) {
+  const confirmLabel = action === 'delete'
+    ? 'Pindahkan ke cadangan'
+    : action === 'restore'
+      ? 'Pulihkan periode'
+      : action === 'undo'
+        ? 'Undo periode'
+        : 'Buat periode';
+  const confirmed = await showPeriodDecision(
+    action === 'delete'
+      ? 'Konfirmasi hapus periode'
+      : action === 'restore'
+        ? 'Konfirmasi pemulihan'
+        : action === 'undo'
+          ? 'Konfirmasi undo periode'
+          : 'Konfirmasi periode baru',
+    message,
+    confirmLabel,
+    'Batal',
+    action === 'delete'
+  );
+  if (!confirmed) {
     return;
   }
 
-  if (!passwordKelola) {
+  const requiresFreshPassword = action === 'delete';
+  if (!passwordKelola || requiresFreshPassword) {
     periodActionRequested = action;
-    window.alert('Masuk ke Kelola Data untuk mengotorisasi tindakan periode ini.');
+    const continueToPassword = await showPeriodDecision(
+      'Password diperlukan',
+      'Untuk ' + (action === 'delete' ? 'menghapus periode' : 'melanjutkan tindakan ini') +
+        ', masukkan password Kelola Data. Setelah diverifikasi, proses akan berjalan dan ditampilkan di layar.',
+      'Buka Kelola Data',
+      'Batal'
+    );
+    if (!continueToPassword) {
+      periodActionRequested = '';
+      setSettingsStatus('Tindakan periode dibatalkan.');
+      return;
+    }
+    if (requiresFreshPassword) {
+      passwordKelola = '';
+      document.getElementById('managementContent').hidden = true;
+      document.getElementById('editGate').hidden = false;
+    }
     showSection(sectionKelolaData);
     return;
   }
@@ -416,17 +594,20 @@ async function loadPeriods(preferredPeriod, silent) {
 
     const synchronized = await loadCurrentPeriodData(true);
     if (!synchronized && !silent) {
+      const message =
+        'Sebagian data periode gagal dimuat. Periksa koneksi, lalu muat ulang halaman.';
       document.getElementById('summaryStatus').textContent =
         'Gagal menyinkronkan data periode';
-      alert('Sebagian data periode gagal dimuat. Periksa koneksi, lalu muat ulang halaman.');
+      showPeriodResult('Sinkronisasi gagal', message, true);
     }
     return synchronized;
   } catch (error) {
     console.error(error);
     if (!silent) {
+      const message = 'Gagal mengambil daftar periode OSIS: ' + error.message;
       document.getElementById('summaryStatus').textContent =
         'Gagal memuat periode OSIS';
-      alert('Gagal mengambil daftar periode OSIS: ' + error.message);
+      showPeriodResult('Periode gagal dimuat', message, true);
     }
     return false;
   }
@@ -456,15 +637,22 @@ async function executePeriodAction(action) {
   deletePeriodButton.disabled = true;
   restoreButton.disabled = true;
   let serverConfirmed = false;
-  setSettingsStatus(
-    action === 'create'
-      ? 'Membuat tab periode OSIS baru...'
+  const progressTitle = action === 'create'
+    ? 'Menambahkan periode'
+    : action === 'delete'
+      ? 'Menghapus periode'
       : action === 'undo'
-        ? 'Memeriksa keamanan periode OSIS...'
-        : action === 'delete'
-          ? 'Memindahkan periode ke cadangan...'
-          : 'Memulihkan tab periode dari cadangan...'
-  );
+        ? 'Menjalankan undo'
+        : 'Memulihkan periode';
+  const progressMessage = action === 'create'
+    ? 'Sedang membuat tab periode dan menyiapkan bulan berjalan. Mohon tunggu.'
+    : action === 'delete'
+      ? 'Sedang memindahkan tab periode ke cadangan dan memperbarui daftar periode. Mohon tunggu.'
+      : action === 'undo'
+        ? 'Sedang memeriksa keamanan lalu memindahkan periode ke cadangan. Mohon tunggu.'
+        : 'Sedang mengembalikan tab periode dari cadangan. Mohon tunggu.';
+  setSettingsStatus(progressMessage);
+  showPeriodProgress(progressTitle, progressMessage);
 
   try {
     const actionName = action === 'create'
@@ -505,28 +693,35 @@ async function executePeriodAction(action) {
     serverConfirmed = true;
     const synchronized = await refreshPeriodViews(result.period);
     if (!synchronized) {
-      setSettingsStatus(
-        'Server mengonfirmasi tindakan, tetapi tampilan gagal disinkronkan. Muat ulang halaman sebelum tindakan berikutnya.'
-      );
+      const message =
+        'Server mengonfirmasi tindakan, tetapi tampilan gagal disinkronkan. Muat ulang halaman sebelum tindakan berikutnya.';
+      setSettingsStatus(message);
+      showPeriodResult('Tindakan berhasil, sinkronisasi gagal', message, true);
       return;
     }
-    setSettingsStatus(result.message || 'Tindakan periode berhasil.');
+    const successMessage = result.message || 'Tindakan periode berhasil.';
+    setSettingsStatus(successMessage);
+    showPeriodResult('Tindakan selesai', successMessage, false);
   } catch (error) {
     console.error(error);
     const synchronized = await refreshPeriodViews();
+    let message;
     if (serverConfirmed) {
-      setSettingsStatus(
-        'Tindakan berhasil di server, tetapi tampilan gagal disinkronkan. Muat ulang halaman sebelum tindakan berikutnya.'
-      );
+      message =
+        'Tindakan berhasil di server, tetapi tampilan gagal disinkronkan. Muat ulang halaman sebelum tindakan berikutnya.';
+      setSettingsStatus(message);
+      showPeriodResult('Tindakan berhasil, sinkronisasi gagal', message, true);
     } else if (synchronized) {
-      setSettingsStatus(
+      message =
         (error.message || 'Tindakan periode gagal.') +
-        ' Data telah dimuat ulang dari server; pastikan hasilnya sebelum mencoba lagi.'
-      );
+        ' Data telah dimuat ulang dari server; pastikan hasilnya sebelum mencoba lagi.';
+      setSettingsStatus(message);
+      showPeriodResult('Tindakan tidak berhasil', message, true);
     } else {
-      setSettingsStatus(
-        'Hasil tindakan belum dapat dipastikan dan sinkronisasi gagal. Jangan ulangi tindakan; muat ulang halaman dan periksa Google Sheets.'
-      );
+      message =
+        'Hasil tindakan belum dapat dipastikan dan sinkronisasi gagal. Jangan ulangi tindakan; muat ulang halaman dan periksa Google Sheets.';
+      setSettingsStatus(message);
+      showPeriodResult('Hasil belum dapat dipastikan', message, true);
     }
   } finally {
     periodActionInProgress = false;
@@ -615,9 +810,10 @@ async function loadMonths(silent, period, requestId) {
     console.error(error);
 
     if (!silent) {
-      alert(
-        'Gagal mengambil daftar bulan: ' +
-        error.message
+      showPeriodResult(
+        'Daftar bulan gagal dimuat',
+        'Gagal mengambil daftar bulan: ' + error.message,
+        true
       );
     }
     return false;
