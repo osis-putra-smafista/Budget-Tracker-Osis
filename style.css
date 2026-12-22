@@ -102,6 +102,16 @@ body[data-theme="dark"] .amount-negative {
   color: #ff8994;
 }
 
+body[data-theme="dark"] .recent-activity .badge-pemasukan {
+  background: #192d27;
+  color: #52c796;
+}
+
+body[data-theme="dark"] .recent-activity .badge-pengeluaran {
+  background: #352329;
+  color: #ff8994;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -858,6 +868,75 @@ body[data-theme="dark"] .section-tab.is-active {
 
   margin: 7px 0 22px;
 
+}
+
+.recent-activity-header h2 {
+  margin: 0;
+}
+
+.recent-activity-header p {
+  margin: 5px 0 10px;
+}
+
+.recent-activity-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recent-activity-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+
+.recent-activity-main {
+  min-width: 0;
+}
+
+.recent-activity-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.recent-activity-title > strong {
+  overflow-wrap: anywhere;
+}
+
+.recent-activity-note {
+  margin: 4px 0 0 !important;
+  overflow-wrap: anywhere;
+}
+
+.recent-activity-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.recent-activity-meta strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.recent-activity-amount {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.recent-activity-empty {
+  padding: 16px 0 4px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  text-align: center;
 }
 
 .access-card {

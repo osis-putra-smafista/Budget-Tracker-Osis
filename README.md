@@ -86,6 +86,7 @@ Project ini dibuat untuk:
 | Fitur                 | Deskripsi                                   |
 | --------------------- | ------------------------------------------- |
 | 📊 Laporan Keuangan   | Ringkasan saldo, grafik, dan rekap per bulan |
+| 🕒 Catatan Terbaru    | Menampilkan lima transaksi terbaru beserta tanggal, nominal, dan nama penginput |
 | 🔐 Kelola Data        | Akses tambah/edit/hapus transaksi dengan password |
 | 📅 Filter Bulan       | Menampilkan transaksi berdasarkan bulan     |
 | 💰 Format Rupiah      | Nominal diformat secara otomatis            |

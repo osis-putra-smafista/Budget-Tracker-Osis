@@ -912,6 +912,7 @@ async function loadRingkasan(period, requestId) {
   const summaryStatus =
     document.getElementById('summaryStatus');
 
+  setRecentActivityMessage('Memuat catatan terbaru...');
   setSummaryLoading(true);
   setTransactionsLoading(true);
 
@@ -958,6 +959,7 @@ async function loadRingkasan(period, requestId) {
 
     setSummaryLoading(false);
 
+    renderRecentActivity(summary.transaksi);
     renderTransactions(summary.transaksi);
     renderReportTransactions(summary.transaksi);
     renderFinancialReport();
@@ -978,6 +980,7 @@ async function loadRingkasan(period, requestId) {
     console.error(error);
     setSummaryLoading(false);
     setTransactionsLoading(false);
+    setRecentActivityMessage('Gagal memuat catatan terbaru.');
     summaryStatus.textContent =
       'Gagal memuat ringkasan';
     document.getElementById('monthlyReportBody').innerHTML =
@@ -986,6 +989,68 @@ async function loadRingkasan(period, requestId) {
 
   }
 
+}
+
+function renderRecentActivity(transaksi) {
+  const recentActivityList =
+    document.getElementById('recentActivityList');
+  const recentTransactions = transaksi
+    .slice()
+    .sort(function(first, second) {
+      const firstDate = String(first.tanggalISO || '');
+      const secondDate = String(second.tanggalISO || '');
+
+      if (firstDate && secondDate && firstDate !== secondDate) {
+        return secondDate.localeCompare(firstDate);
+      }
+
+      if (firstDate !== secondDate) {
+        return firstDate ? -1 : 1;
+      }
+
+      return Number(second.row || 0) - Number(first.row || 0);
+    })
+    .slice(0, 5);
+
+  if (recentTransactions.length === 0) {
+    setRecentActivityMessage('Belum ada catatan transaksi pada periode ini.');
+    return;
+  }
+
+  recentActivityList.innerHTML = recentTransactions.map(function(item) {
+    const isIncome = item.jenis === 'Pemasukan';
+    const badgeClass = isIncome
+      ? 'badge-pemasukan'
+      : 'badge-pengeluaran';
+    const amountClass = isIncome
+      ? 'amount-positive'
+      : 'amount-negative';
+    const keterangan = String(item.keterangan || '').trim();
+
+    return `
+      <li class="recent-activity-item">
+        <div class="recent-activity-main">
+          <div class="recent-activity-title">
+            <strong>${escapeHTML(item.namaBarang || 'Tanpa nama')}</strong>
+            <span class="badge ${badgeClass}">${escapeHTML(item.jenis)}</span>
+          </div>
+          ${keterangan
+            ? `<p class="recent-activity-note">${escapeHTML(keterangan)}</p>`
+            : ''}
+          <div class="recent-activity-meta">
+            <span>${escapeHTML(item.tanggal || 'Tanggal tidak tersedia')}</span>
+            <span>Diinput oleh <strong>${escapeHTML(item.diinputOleh || 'Tidak diketahui')}</strong></span>
+          </div>
+        </div>
+        <strong class="recent-activity-amount ${amountClass}">${formatRupiah(item.nominal)}</strong>
+      </li>
+    `;
+  }).join('');
+}
+
+function setRecentActivityMessage(message) {
+  document.getElementById('recentActivityList').innerHTML =
+    `<li class="recent-activity-empty">${escapeHTML(message)}</li>`;
 }
 
 function renderReportTransactions(transaksi) {

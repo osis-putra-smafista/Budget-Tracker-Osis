@@ -121,6 +121,7 @@
           <nav class="dashboard-nav" id="dashboardNav">
             <a href="#reportOverview">Laporan Keuangan</a>
             <a href="#reportChart">Grafik Pemasukan &amp; Pengeluaran</a>
+            <a href="#reportRecentActivity">Catatan Terbaru</a>
             <a href="#reportHistory">Riwayat Catatan Transaksi</a>
           </nav>
         </aside>
@@ -156,6 +157,18 @@
         </div>
 
         </section>
+
+      <section class="card recent-activity" id="reportRecentActivity" aria-labelledby="recentActivityTitle">
+        <div class="recent-activity-header">
+          <div>
+            <h2 id="recentActivityTitle">Catatan Terbaru</h2>
+            <p>Transaksi terbaru pada periode ini, beserta nama penginputnya.</p>
+          </div>
+        </div>
+        <ol class="recent-activity-list" id="recentActivityList" aria-live="polite">
+          <li class="recent-activity-empty">Memuat catatan terbaru...</li>
+        </ol>
+      </section>
 
       <section class="monthly-summary" id="reportChart" aria-labelledby="reportTitle">
         <div class="monthly-summary-header">
