@@ -100,6 +100,11 @@ const sectionKelolaData =
 const sectionSettings =
   document.getElementById('settingsSection');
 
+const reportMenuToggle =
+  document.getElementById('btnReportMenu');
+const dashboardNav =
+  document.getElementById('dashboardNav');
+
 const reportFilterBulan =
   document.getElementById('reportFilterBulan');
 
@@ -251,6 +256,26 @@ periodSelect.addEventListener('change', async function() {
   selectedPeriod = periodSelect.value;
   updatePeriodLabel(selectedPeriod);
   loadCurrentPeriodData();
+});
+
+reportMenuToggle.addEventListener('click', function() {
+  const isOpen = dashboardNav.classList.toggle('is-open');
+  reportMenuToggle.setAttribute('aria-expanded', String(isOpen));
+});
+
+dashboardNav.addEventListener('click', function(event) {
+  if (event.target.closest('a')) {
+    dashboardNav.classList.remove('is-open');
+    reportMenuToggle.setAttribute('aria-expanded', 'false');
+  }
+});
+
+dashboardNav.addEventListener('keydown', function(event) {
+  if (event.key === 'Escape' && dashboardNav.classList.contains('is-open')) {
+    dashboardNav.classList.remove('is-open');
+    reportMenuToggle.setAttribute('aria-expanded', 'false');
+    reportMenuToggle.focus();
+  }
 });
 
 function getCurrentMonthLabel() {
@@ -918,6 +943,12 @@ async function loadRingkasan(period, requestId) {
 
     document.getElementById('totalSaldo').textContent =
       formatRupiah(summary.totalSaldo);
+    const saldoAwalPeriode = Number(summary.saldoAwalPeriode) || 0;
+    document.getElementById('balanceContext').textContent =
+      saldoAwalPeriode
+        ? 'Termasuk saldo awal ' + formatRupiah(saldoAwalPeriode) +
+          ' dari periode sebelumnya'
+        : 'Saldo awal periode ini Rp0';
 
     document.getElementById('totalPemasukan').textContent =
       formatRupiah(summary.totalPemasukan);

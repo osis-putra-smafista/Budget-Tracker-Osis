@@ -291,6 +291,23 @@ body {
   gap: 5px;
 }
 
+.report-menu-toggle {
+  display: none;
+}
+
+.report-menu-icon {
+  display: grid;
+  width: 20px;
+  gap: 4px;
+}
+
+.report-menu-icon span {
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
 .dashboard-nav a {
   display: block;
   width: 100%;
@@ -549,6 +566,23 @@ body[data-theme="dark"] .theme-switch[aria-checked="true"] .theme-switch-thumb {
   font: inherit;
   font-weight: 700;
   cursor: pointer;
+}
+
+.section-tab-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.settings-tab-icon {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .section-tab.is-active {
@@ -1651,14 +1685,38 @@ td [data-edit-field] {
   }
 
   .dashboard-nav {
+    display: none;
+    padding-top: 6px;
+  }
+
+  .dashboard-nav.is-open {
+    display: grid;
+  }
+
+  .report-menu-toggle {
     display: flex;
-    overflow-x: auto;
-    gap: 4px;
+    width: 100%;
+    align-items: center;
+    gap: 10px;
+    border: 0;
+    border-radius: 8px;
+    padding: 10px 11px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .report-menu-toggle:hover,
+  .report-menu-toggle:focus-visible {
+    background: var(--canvas);
+    outline-color: var(--blue);
   }
 
   .dashboard-nav a {
-    flex: 0 0 auto;
-    max-width: 190px;
     padding: 9px;
     font-size: 12px;
   }

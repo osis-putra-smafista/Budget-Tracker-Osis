@@ -92,14 +92,33 @@
         aria-controls="settingsSection"
         aria-pressed="false"
       >
-        Pengaturan
+        <span class="section-tab-content">
+          <svg class="settings-tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="3"></circle>
+            <circle cx="12" cy="12" r="8"></circle>
+            <path d="M12 1.5v2.2m0 16.6v2.2M1.5 12h2.2m16.6 0h2.2M4.6 4.6l1.6 1.6m11.6 11.6 1.6 1.6m0-14.8-1.6 1.6M6.2 17.8l-1.6 1.6"></path>
+          </svg>
+          <span>Pengaturan</span>
+        </span>
       </button>
     </nav>
 
     <div id="reportSection" class="app-section">
       <div class="report-layout">
         <aside class="dashboard-sidebar" aria-label="Navigasi laporan">
-          <nav class="dashboard-nav">
+          <button
+            type="button"
+            class="report-menu-toggle"
+            id="btnReportMenu"
+            aria-expanded="false"
+            aria-controls="dashboardNav"
+          >
+            <span class="report-menu-icon" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </span>
+            <span>Navigasi laporan</span>
+          </button>
+          <nav class="dashboard-nav" id="dashboardNav">
             <a href="#reportOverview">Laporan Keuangan</a>
             <a href="#reportChart">Grafik Pemasukan &amp; Pengeluaran</a>
             <a href="#reportHistory">Riwayat Catatan Transaksi</a>
@@ -120,7 +139,7 @@
           <article class="summary-card summary-card-balance">
             <span class="summary-label">Sisa uang kas</span>
             <strong id="totalSaldo" class="summary-value-loading" aria-label="Memuat sisa uang kas"></strong>
-            <small>Akumulasi periode terpilih</small>
+            <small id="balanceContext">Saldo awal periode ini Rp0</small>
           </article>
 
           <article class="summary-card">
