@@ -122,8 +122,9 @@ localStorage perangkat/browser pengguna. Halaman Pengaturan dibuka dari tab
 utama aplikasi dan menampilkan semua preferensi serta kontrol periode dalam
 kartu-kartu terpisah, bukan di sidebar laporan.
 
-Pada layar kecil, navigasi bagian laporan tersedia melalui menu hamburger di
-atas sidebar laporan.
+Tab utama menempel di bagian atas layar saat halaman digulir. Pada layar kecil,
+navigasi bagian laporan dibuka melalui tombol kapsul melayang di pojok kanan
+bawah; panel menutup setelah tujuan dipilih atau area di luarnya ditekan.
 
 Undo hanya tersedia untuk tab periode terbaru yang nilai, rumus, dan strukturnya
 masih sama persis dengan snapshot saat tab dibuat. Perubahan apa pun membuat

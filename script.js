@@ -263,6 +263,17 @@ reportMenuToggle.addEventListener('click', function() {
   reportMenuToggle.setAttribute('aria-expanded', String(isOpen));
 });
 
+document.addEventListener('click', function(event) {
+  if (
+    dashboardNav.classList.contains('is-open') &&
+    !dashboardNav.contains(event.target) &&
+    !reportMenuToggle.contains(event.target)
+  ) {
+    dashboardNav.classList.remove('is-open');
+    reportMenuToggle.setAttribute('aria-expanded', 'false');
+  }
+});
+
 dashboardNav.addEventListener('click', function(event) {
   if (event.target.closest('a')) {
     dashboardNav.classList.remove('is-open');
@@ -305,7 +316,7 @@ document.getElementById('btnThemeToggle').addEventListener('click', function() {
 
   try {
     localStorage.setItem(THEME_STORAGE_KEY, theme);
-    setSettingsStatus('Mode tampilan disimpan di perangkat ini.');
+    setSettingsStatus('');
   } catch (error) {
     console.error(error);
     setSettingsStatus('Mode berubah, tetapi tidak dapat disimpan di perangkat ini.');
@@ -1805,9 +1816,16 @@ window.addEventListener('resize', function() {
 });
 
 function showSection(section) {
+  const wasHidden = section.hidden;
   sectionLaporan.hidden = section !== sectionLaporan;
   sectionKelolaData.hidden = section !== sectionKelolaData;
   sectionSettings.hidden = section !== sectionSettings;
+
+  if (wasHidden) {
+    section.classList.remove('is-entering');
+    void section.offsetWidth;
+    section.classList.add('is-entering');
+  }
 
   [
     ['btnLaporan', sectionLaporan],
