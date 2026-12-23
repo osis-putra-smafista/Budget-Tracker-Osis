@@ -104,6 +104,66 @@ const reportMenuToggle =
   document.getElementById('btnReportMenu');
 const dashboardNav =
   document.getElementById('dashboardNav');
+const dashboardSidebar =
+  reportMenuToggle.closest('.dashboard-sidebar');
+const dashboardNavBackdrop =
+  document.getElementById('dashboardNavBackdrop');
+const dashboardNavLinks =
+  Array.from(dashboardNav.querySelectorAll('a[href^="#"]'));
+
+function setDashboardNavOpen(isOpen) {
+  dashboardNav.classList.toggle('is-open', isOpen);
+  dashboardSidebar.classList.toggle('is-menu-open', isOpen);
+  reportMenuToggle.setAttribute('aria-expanded', String(isOpen));
+  reportMenuToggle.setAttribute(
+    'aria-label',
+    isOpen ? 'Tutup navigasi laporan' : 'Buka navigasi laporan'
+  );
+}
+
+function setActiveDashboardNav(targetId) {
+  dashboardNavLinks.forEach(function(link) {
+    const linkTargetId = decodeURIComponent(
+      link.getAttribute('href').slice(1)
+    );
+    if (linkTargetId === targetId) {
+      link.setAttribute('aria-current', 'location');
+    } else {
+      link.removeAttribute('aria-current');
+    }
+  });
+}
+
+const dashboardNavTargets = dashboardNavLinks
+  .map(function(link) {
+    return document.getElementById(
+      decodeURIComponent(link.getAttribute('href').slice(1))
+    );
+  })
+  .filter(function(target) {
+    return target !== null;
+  });
+
+if ('IntersectionObserver' in window) {
+  const dashboardNavObserver = new IntersectionObserver(function(entries) {
+    const visibleSections = entries
+      .filter(function(entry) {
+        return entry.isIntersecting;
+      })
+      .sort(function(first, second) {
+        return first.boundingClientRect.top - second.boundingClientRect.top;
+      });
+    if (visibleSections.length) {
+      setActiveDashboardNav(visibleSections[0].target.id);
+    }
+  }, {
+    rootMargin: '-18% 0px -70% 0px',
+    threshold: 0
+  });
+  dashboardNavTargets.forEach(function(target) {
+    dashboardNavObserver.observe(target);
+  });
+}
 
 const reportFilterBulan =
   document.getElementById('reportFilterBulan');
@@ -281,8 +341,11 @@ periodSelect.addEventListener('change', async function() {
 });
 
 reportMenuToggle.addEventListener('click', function() {
-  const isOpen = dashboardNav.classList.toggle('is-open');
-  reportMenuToggle.setAttribute('aria-expanded', String(isOpen));
+  setDashboardNavOpen(!dashboardNav.classList.contains('is-open'));
+});
+
+dashboardNavBackdrop.addEventListener('click', function() {
+  setDashboardNavOpen(false);
 });
 
 document.addEventListener('click', function(event) {
@@ -291,8 +354,7 @@ document.addEventListener('click', function(event) {
     !dashboardNav.contains(event.target) &&
     !reportMenuToggle.contains(event.target)
   ) {
-    dashboardNav.classList.remove('is-open');
-    reportMenuToggle.setAttribute('aria-expanded', 'false');
+    setDashboardNavOpen(false);
   }
 });
 
@@ -300,12 +362,12 @@ dashboardNav.addEventListener('click', function(event) {
   const link = event.target.closest('a[href^="#"]');
   if (link) {
     event.preventDefault();
-    dashboardNav.classList.remove('is-open');
-    reportMenuToggle.setAttribute('aria-expanded', 'false');
+    setDashboardNavOpen(false);
     const target = document.getElementById(
       decodeURIComponent(link.getAttribute('href').slice(1))
     );
     if (target) {
+      setActiveDashboardNav(target.id);
       const reduceMotion = window.matchMedia(
         '(prefers-reduced-motion: reduce)'
       ).matches;
@@ -457,8 +519,7 @@ async function downloadSelectedPeriod() {
 
 dashboardNav.addEventListener('keydown', function(event) {
   if (event.key === 'Escape' && dashboardNav.classList.contains('is-open')) {
-    dashboardNav.classList.remove('is-open');
-    reportMenuToggle.setAttribute('aria-expanded', 'false');
+    setDashboardNavOpen(false);
     reportMenuToggle.focus();
   }
 });

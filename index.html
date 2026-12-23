@@ -129,17 +129,48 @@
             id="btnReportMenu"
             aria-expanded="false"
             aria-controls="dashboardNav"
-            aria-label="Navigasi laporan"
+            aria-label="Buka navigasi laporan"
           >
             <span class="report-menu-icon" aria-hidden="true">
               <span></span><span></span><span></span>
             </span>
           </button>
+          <button
+            type="button"
+            class="dashboard-nav-backdrop"
+            id="dashboardNavBackdrop"
+            aria-label="Tutup navigasi laporan"
+            tabindex="-1"
+          ></button>
           <nav class="dashboard-nav" id="dashboardNav">
-            <a href="#reportOverview">Laporan Keuangan</a>
-            <a href="#reportRecentActivity">Catatan Terbaru</a>
-            <a href="#reportChart">Grafik Pemasukan &amp; Pengeluaran</a>
-            <a href="#reportHistory">Riwayat Catatan Transaksi</a>
+            <a href="#reportOverview" aria-current="location">
+              <svg class="dashboard-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M7 3.5h7l5 5V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 20V5a1.5 1.5 0 0 1 1-1.5Z"></path>
+                <path d="M14 3.5V9h5M9 13h6M9 17h6"></path>
+              </svg>
+              <span>Laporan Keuangan</span>
+            </a>
+            <a href="#reportRecentActivity">
+              <svg class="dashboard-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="8.5"></circle>
+                <path d="M12 7v5l3.5 2"></path>
+              </svg>
+              <span>Catatan Terbaru</span>
+            </a>
+            <a href="#reportChart">
+              <svg class="dashboard-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M4 19.5V4.5M4 19.5h16"></path>
+                <path d="M7.5 15v-4M12 15V7M16.5 15V9"></path>
+              </svg>
+              <span>Grafik Arus Kas</span>
+            </a>
+            <a href="#reportHistory">
+              <svg class="dashboard-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M9 6h11M9 12h11M9 18h11"></path>
+                <path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"></path>
+              </svg>
+              <span>Riwayat Transaksi</span>
+            </a>
           </nav>
         </aside>
 
