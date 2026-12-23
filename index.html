@@ -129,14 +129,13 @@
             id="btnReportMenu"
             aria-expanded="false"
             aria-controls="dashboardNav"
+            aria-label="Navigasi laporan"
           >
             <span class="report-menu-icon" aria-hidden="true">
               <span></span><span></span><span></span>
             </span>
-            <span>Navigasi laporan</span>
           </button>
           <nav class="dashboard-nav" id="dashboardNav">
-            <span class="dashboard-nav-mobile-heading">Navigasi Laporan</span>
             <a href="#reportOverview">Laporan Keuangan</a>
             <a href="#reportRecentActivity">Catatan Terbaru</a>
             <a href="#reportChart">Grafik Pemasukan &amp; Pengeluaran</a>
@@ -151,7 +150,12 @@
             <p class="eyebrow">Ringkasan periode terpilih</p>
             <h2>Laporan Keuangan</h2>
           </div>
-          <span id="summaryStatus" class="summary-status">Memuat...</span>
+          <div class="summary-actions">
+            <span id="summaryStatus" class="summary-status">Memuat...</span>
+            <button type="button" class="btn-secondary report-download-button" id="btnDownloadReport">
+              Unduh laporan
+            </button>
+          </div>
         </div>
 
         <div class="summary-cards">
@@ -646,9 +650,48 @@
       <div id="periodActionSymbol" class="period-action-symbol" aria-hidden="true">!</div>
       <h2 id="periodActionTitle">Konfirmasi tindakan</h2>
       <p id="periodActionMessage" aria-live="polite"></p>
+      <div class="period-action-field" id="periodTreasurerField" hidden>
+        <label for="periodTreasurerName">Nama Bendahara OSIS periode baru</label>
+        <input
+          type="text"
+          id="periodTreasurerName"
+          maxlength="100"
+          autocomplete="name"
+          placeholder="Masukkan nama bendahara"
+        >
+        <span class="period-action-field-error" id="periodTreasurerError" role="alert" hidden>
+          Nama Bendahara OSIS wajib diisi.
+        </span>
+      </div>
       <div class="period-action-buttons">
         <button type="button" class="period-action-cancel" id="periodActionCancel">Batal</button>
         <button type="button" class="period-action-confirm" id="periodActionConfirm">Lanjutkan</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="downloadReportOverlay" class="period-action-overlay" hidden>
+    <section
+      class="period-action-dialog"
+      id="downloadReportDialog"
+      role="dialog"
+      tabindex="-1"
+      aria-modal="true"
+      aria-labelledby="downloadReportTitle"
+      aria-describedby="downloadReportMessage"
+      aria-busy="false"
+    >
+      <div id="downloadReportSpinner" class="spinner period-action-spinner" hidden></div>
+      <div class="period-action-symbol" aria-hidden="true">↓</div>
+      <h2 id="downloadReportTitle">Unduh laporan keuangan</h2>
+      <p id="downloadReportMessage" aria-live="polite">Pilih periode. File hanya berisi data dari tab periode yang dipilih.</p>
+      <div class="period-action-field">
+        <label for="downloadReportPeriod">Periode OSIS</label>
+        <select id="downloadReportPeriod"></select>
+      </div>
+      <div class="period-action-buttons">
+        <button type="button" class="period-action-cancel" id="downloadReportCancel">Batal</button>
+        <button type="button" class="period-action-confirm" id="downloadReportConfirm">Unduh CSV</button>
       </div>
     </section>
   </div>

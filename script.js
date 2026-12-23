@@ -141,6 +141,26 @@ const periodActionCancel =
   document.getElementById('periodActionCancel');
 const periodActionConfirm =
   document.getElementById('periodActionConfirm');
+const periodTreasurerField =
+  document.getElementById('periodTreasurerField');
+const periodTreasurerName =
+  document.getElementById('periodTreasurerName');
+const periodTreasurerError =
+  document.getElementById('periodTreasurerError');
+const downloadReportOverlay =
+  document.getElementById('downloadReportOverlay');
+const downloadReportDialog =
+  document.getElementById('downloadReportDialog');
+const downloadReportPeriod =
+  document.getElementById('downloadReportPeriod');
+const downloadReportMessage =
+  document.getElementById('downloadReportMessage');
+const downloadReportSpinner =
+  document.getElementById('downloadReportSpinner');
+const downloadReportConfirm =
+  document.getElementById('downloadReportConfirm');
+const downloadReportCancel =
+  document.getElementById('downloadReportCancel');
 
 let rowYangAkanDihapus = null;
 let periodYangAkanDihapus = '';
@@ -154,8 +174,10 @@ let passwordKelola = '';
 let ringkasanDimuat = false;
 let namaPenginputDefault = DEFAULT_INPUT_NAME;
 let periodActionRequested = '';
+let periodActionTreasurerName = '';
 let periodActionInProgress = false;
 let periodDialogPreviousFocus = null;
+let downloadDialogPreviousFocus = null;
 
 
 /* =========================================
@@ -275,11 +297,167 @@ document.addEventListener('click', function(event) {
 });
 
 dashboardNav.addEventListener('click', function(event) {
-  if (event.target.closest('a')) {
+  const link = event.target.closest('a[href^="#"]');
+  if (link) {
+    event.preventDefault();
     dashboardNav.classList.remove('is-open');
     reportMenuToggle.setAttribute('aria-expanded', 'false');
+    const target = document.getElementById(
+      decodeURIComponent(link.getAttribute('href').slice(1))
+    );
+    if (target) {
+      const reduceMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+      ).matches;
+      target.scrollIntoView({
+        behavior: reduceMotion ? 'auto' : 'smooth',
+        block: 'start'
+      });
+    }
   }
 });
+
+document.getElementById('btnDownloadReport').addEventListener('click', function() {
+  downloadReportPeriod.replaceChildren();
+  daftarPeriode.forEach(function(period) {
+    downloadReportPeriod.add(new Option(period, period));
+  });
+  if (daftarPeriode.indexOf(selectedPeriod) !== -1) {
+    downloadReportPeriod.value = selectedPeriod;
+  }
+  downloadReportMessage.textContent =
+    daftarPeriode.length
+      ? 'Pilih periode. File hanya berisi data dari tab periode yang dipilih.'
+      : 'Daftar periode belum tersedia. Periksa koneksi lalu muat ulang halaman.';
+  downloadReportPeriod.disabled = daftarPeriode.length === 0;
+  downloadReportConfirm.disabled = daftarPeriode.length === 0;
+  downloadReportConfirm.textContent = 'Unduh CSV';
+  downloadDialogPreviousFocus = document.activeElement;
+  downloadReportOverlay.hidden = false;
+  downloadReportDialog.focus();
+  downloadReportPeriod.focus();
+});
+
+downloadReportCancel.addEventListener('click', closeDownloadReportDialog);
+downloadReportOverlay.addEventListener('click', function(event) {
+  if (
+    event.target === downloadReportOverlay &&
+    downloadReportDialog.getAttribute('aria-busy') !== 'true'
+  ) {
+    closeDownloadReportDialog();
+  }
+});
+downloadReportDialog.addEventListener('keydown', function(event) {
+  if (event.key === 'Escape' && downloadReportDialog.getAttribute('aria-busy') !== 'true') {
+    event.preventDefault();
+    closeDownloadReportDialog();
+    return;
+  }
+  if (event.key !== 'Tab') {
+    return;
+  }
+  if (downloadReportDialog.getAttribute('aria-busy') === 'true') {
+    event.preventDefault();
+    downloadReportDialog.focus();
+    return;
+  }
+
+  const focusable = [
+    downloadReportPeriod,
+    downloadReportCancel,
+    downloadReportConfirm
+  ].filter(function(element) {
+    return !element.disabled && !element.hidden;
+  });
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+});
+downloadReportConfirm.addEventListener('click', downloadSelectedPeriod);
+
+function closeDownloadReportDialog() {
+  if (downloadReportDialog.getAttribute('aria-busy') === 'true') {
+    return;
+  }
+  downloadReportOverlay.hidden = true;
+  if (downloadDialogPreviousFocus && document.contains(downloadDialogPreviousFocus)) {
+    downloadDialogPreviousFocus.focus();
+  }
+  downloadDialogPreviousFocus = null;
+}
+
+async function downloadSelectedPeriod() {
+  const period = downloadReportPeriod.value;
+  if (!period || daftarPeriode.indexOf(period) === -1) {
+    downloadReportMessage.textContent = 'Pilih periode yang tersedia sebelum mengunduh.';
+    return;
+  }
+
+  downloadReportDialog.setAttribute('aria-busy', 'true');
+  downloadReportDialog.focus();
+  downloadReportSpinner.hidden = false;
+  downloadReportMessage.textContent = 'Sedang menyiapkan laporan periode ' + period + '.';
+  downloadReportConfirm.disabled = true;
+  downloadReportCancel.disabled = true;
+  downloadReportPeriod.disabled = true;
+
+  try {
+    const response = await fetch(
+      API_URL + '?action=export&period=' + encodeURIComponent(period)
+    );
+    const result = await bacaResponseJSON(response);
+    if (!result.success || result.period !== period || !Array.isArray(result.rows)) {
+      throw new Error(result.message || 'Data ekspor periode tidak valid.');
+    }
+
+    const csv = result.rows.map(function(row) {
+      if (!Array.isArray(row)) {
+        throw new Error('Format baris ekspor tidak valid.');
+      }
+      return row.map(formatCsvCell).join(',');
+    }).join('\r\n');
+    const blob = new Blob(['\uFEFF' + csv], {
+      type: 'text/csv;charset=utf-8'
+    });
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = 'Laporan-Keuangan-' + period.replace('/', '-') + '.csv';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function() {
+      URL.revokeObjectURL(objectUrl);
+    }, 1000);
+    downloadReportMessage.textContent =
+      'File laporan periode ' + period + ' berhasil disiapkan.';
+    downloadReportConfirm.textContent = 'Unduh lagi';
+  } catch (error) {
+    console.error(error);
+    downloadReportMessage.textContent =
+      'Gagal mengunduh laporan: ' + (error.message || 'Terjadi kesalahan.');
+  } finally {
+    downloadReportDialog.setAttribute('aria-busy', 'false');
+    downloadReportSpinner.hidden = true;
+    downloadReportConfirm.disabled = false;
+    downloadReportCancel.disabled = false;
+    downloadReportPeriod.disabled = false;
+  }
+}
+
+function formatCsvCell(value) {
+  let text = value === null || value === undefined ? '' : String(value);
+  if (/^[\t\r\n ]*[=+\-@]/.test(text)) {
+    text = "'" + text;
+  }
+  return '"' + text.replace(/"/g, '""') + '"';
+}
 
 dashboardNav.addEventListener('keydown', function(event) {
   if (event.key === 'Escape' && dashboardNav.classList.contains('is-open')) {
@@ -304,6 +482,7 @@ function setSettingsStatus(message) {
 document.getElementById('btnSettings').addEventListener('click', function() {
   if (periodActionRequested) {
     periodActionRequested = '';
+    periodActionTreasurerName = '';
     setSettingsStatus('Tindakan periode dibatalkan.');
   }
   showSection(sectionSettings);
@@ -371,7 +550,9 @@ periodActionOverlay.addEventListener('keydown', function(event) {
       dialog.querySelectorAll(
         'button:not([hidden]):not(:disabled), [href], input:not([hidden]), select:not([hidden]), textarea:not([hidden])'
       )
-    );
+    ).filter(function(element) {
+      return element.offsetParent !== null;
+    });
     if (!focusable.length) {
       event.preventDefault();
       dialog.focus();
@@ -390,6 +571,14 @@ periodActionOverlay.addEventListener('keydown', function(event) {
     return;
   }
 
+  if (
+    event.key === 'Enter' &&
+    event.target === periodTreasurerName
+  ) {
+    event.preventDefault();
+    periodActionConfirm.click();
+    return;
+  }
   if (
     event.key === 'Escape' &&
     !periodActionSpinner.hidden &&
@@ -411,6 +600,11 @@ function openPeriodDialog(title, message, options) {
   }
   periodActionTitle.textContent = title;
   periodActionMessage.textContent = message;
+  periodTreasurerField.hidden = !options.collectTreasurerName;
+  periodTreasurerError.hidden = true;
+  if (options.collectTreasurerName) {
+    periodTreasurerName.value = '';
+  }
   periodActionOverlay.hidden = false;
   periodActionOverlay.querySelector('[role="dialog"]')
     .setAttribute('aria-busy', String(Boolean(options.busy)));
@@ -425,7 +619,11 @@ function openPeriodDialog(title, message, options) {
   periodActionConfirm.textContent = options.confirmLabel || 'Lanjutkan';
   periodActionConfirm.classList.toggle('is-danger', Boolean(options.danger));
   if (isOpening) {
-    periodActionOverlay.querySelector('[role="dialog"]').focus();
+    if (options.collectTreasurerName) {
+      periodTreasurerName.focus();
+    } else {
+      periodActionOverlay.querySelector('[role="dialog"]').focus();
+    }
   }
 }
 
@@ -443,12 +641,14 @@ function showPeriodDecision(
   message,
   confirmLabel,
   cancelLabel,
-  danger
+  danger,
+  options
 ) {
   openPeriodDialog(title, message, {
     confirmLabel: confirmLabel,
     cancelLabel: cancelLabel,
-    danger: danger
+    danger: danger,
+    collectTreasurerName: Boolean(options && options.collectTreasurerName)
   });
   return new Promise(function(resolve) {
     periodActionCancel.onclick = function() {
@@ -456,10 +656,22 @@ function showPeriodDecision(
       resolve(false);
     };
     periodActionConfirm.onclick = function() {
+      if (options && options.collectTreasurerName) {
+        const name = periodTreasurerName.value.trim();
+        if (!name) {
+          periodTreasurerError.hidden = false;
+          periodTreasurerName.focus();
+          return;
+        }
+        resolve(name);
+      } else {
+        resolve(true);
+      }
       closePeriodDialog();
-      resolve(true);
     };
-    (danger ? periodActionCancel : periodActionConfirm).focus();
+    if (!(options && options.collectTreasurerName)) {
+      (danger ? periodActionCancel : periodActionConfirm).focus();
+    }
   });
 }
 
@@ -543,16 +755,19 @@ async function requestPeriodAction(action) {
     message,
     confirmLabel,
     'Batal',
-    action === 'delete' || action === 'deleteBackup'
+    action === 'delete' || action === 'deleteBackup',
+    { collectTreasurerName: action === 'create' }
   );
   if (!confirmed) {
     return;
   }
+  const treasurerName = action === 'create' ? confirmed : '';
 
   const requiresFreshPassword =
     action === 'delete' || action === 'deleteBackup';
   if (!passwordKelola || requiresFreshPassword) {
     periodActionRequested = action;
+    periodActionTreasurerName = treasurerName;
     const continueToPassword = await showPeriodDecision(
       'Password diperlukan',
       'Untuk ' + (
@@ -568,6 +783,7 @@ async function requestPeriodAction(action) {
     );
     if (!continueToPassword) {
       periodActionRequested = '';
+      periodActionTreasurerName = '';
       setSettingsStatus('Tindakan periode dibatalkan.');
       return;
     }
@@ -580,7 +796,7 @@ async function requestPeriodAction(action) {
     return;
   }
 
-  executePeriodAction(action);
+  executePeriodAction(action, treasurerName);
 }
 
 function updateUndoPeriodButton(periodLabel) {
@@ -709,7 +925,13 @@ async function loadCurrentPeriodData(silent) {
   return requestId !== periodViewRequestId || results.every(Boolean);
 }
 
-async function executePeriodAction(action) {
+async function executePeriodAction(action, treasurerName) {
+  const newPeriodTreasurerName = action === 'create'
+    ? String(treasurerName || periodActionTreasurerName || '').trim()
+    : '';
+  if (action === 'create') {
+    periodActionTreasurerName = '';
+  }
   const createButton = document.getElementById('btnCreatePeriod');
   const undoButton = document.getElementById('btnUndoPeriod');
   const restoreButton = document.getElementById('btnRestorePeriod');
@@ -757,6 +979,9 @@ async function executePeriodAction(action) {
       body: JSON.stringify({
         action: actionName,
         password: passwordKelola,
+        namaBendahara: action === 'create'
+          ? newPeriodTreasurerName
+          : undefined,
         period: action === 'delete'
           ? periodDeleteSelect.value
           : undefined,
@@ -1732,6 +1957,7 @@ document
   .addEventListener('click', function() {
     if (periodActionRequested) {
       periodActionRequested = '';
+      periodActionTreasurerName = '';
       setSettingsStatus('Tindakan periode dibatalkan.');
     }
     showSection(sectionLaporan);
@@ -1782,7 +2008,7 @@ document
         const action = periodActionRequested;
         periodActionRequested = '';
         showSection(sectionLaporan);
-        executePeriodAction(action);
+        executePeriodAction(action, periodActionTreasurerName);
       }
     } catch (error) {
       accessError.textContent = error.message || 'Gagal memverifikasi password.';

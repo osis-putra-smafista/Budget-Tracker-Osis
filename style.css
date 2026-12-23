@@ -369,10 +369,6 @@ body[data-theme="dark"] .section-tabs::before {
   font-weight: 700;
 }
 
-.dashboard-nav-mobile-heading {
-  display: none;
-}
-
 .dashboard-nav {
   display: grid;
   gap: 5px;
@@ -645,7 +641,7 @@ body[data-theme="dark"] .theme-switch[aria-checked="true"] .theme-switch-thumb {
 }
 
 .report-content > section {
-  scroll-margin-top: 18px;
+  scroll-margin-top: 82px;
 }
 
 .section-tab {
@@ -749,6 +745,16 @@ body[data-theme="dark"] .section-tab.is-active {
 
 .summary-heading h2 {
   font-size: 24px;
+}
+
+.summary-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.report-download-button {
+  white-space: nowrap;
 }
 
 .eyebrow {
@@ -1644,6 +1650,51 @@ td [data-edit-field] {
   line-height: 1.55;
 }
 
+.period-action-field {
+  display: grid;
+  gap: 7px;
+  margin-top: 18px;
+  color: var(--ink);
+  text-align: left;
+}
+
+.period-action-field[hidden] {
+  display: none;
+}
+
+.period-action-field label {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.period-action-field input,
+.period-action-field select {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 10px 12px;
+  background-color: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.period-action-field-error {
+  color: #b83240;
+  font-size: 13px;
+}
+
+.period-action-field-error[hidden] {
+  display: none;
+}
+
+.period-action-field input:focus-visible,
+.period-action-field select:focus-visible {
+  border-color: var(--blue);
+  outline: 3px solid rgba(23, 105, 170, 0.2);
+  outline-offset: 1px;
+}
+
 .period-action-symbol {
   display: grid;
   width: 52px;
@@ -1987,24 +2038,15 @@ td [data-edit-field] {
     pointer-events: auto;
   }
 
-  .dashboard-nav-mobile-heading {
-    display: block;
-    padding: 8px 10px 7px;
-    color: var(--ink);
-    font-size: 13px;
-    font-weight: 700;
-  }
-
   .report-menu-toggle {
     display: flex;
-    width: auto;
+    width: 48px;
     min-height: 48px;
     align-items: center;
     justify-content: center;
-    gap: 9px;
     border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 999px;
-    padding: 0 17px;
+    padding: 0;
     background: var(--blue-dark);
     color: #ffffff;
     box-shadow: 0 10px 28px rgba(15, 76, 129, 0.32);
@@ -2097,6 +2139,17 @@ td [data-edit-field] {
     align-items: flex-start;
     flex-direction: column;
     gap: 5px;
+  }
+
+  .summary-actions {
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .summary-status {
+    min-width: 0;
   }
 
   .monthly-summary {
