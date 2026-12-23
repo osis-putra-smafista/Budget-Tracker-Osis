@@ -975,6 +975,7 @@ async function refreshPeriodViews(preferredPeriod) {
 async function loadCurrentPeriodData(silent) {
   const requestId = ++periodViewRequestId;
   const period = selectedPeriod;
+  setPeriodDataLoading(true);
   try {
     const response = await fetch(
       API_URL + '?action=dashboard&period=' + encodeURIComponent(period)
@@ -996,12 +997,20 @@ async function loadCurrentPeriodData(silent) {
       loadMonths(silent, period, requestId, result.data),
       loadRingkasan(period, requestId, result.data.summary)
     ]);
+    if (requestId === periodViewRequestId) {
+      if (results.every(Boolean)) {
+        setPeriodDataLoading(false);
+      } else {
+        setPeriodDataLoadError();
+      }
+    }
     return requestId !== periodViewRequestId || results.every(Boolean);
   } catch (error) {
     if (requestId !== periodViewRequestId || period !== selectedPeriod) {
       return true;
     }
     console.error(error);
+    setPeriodDataLoadError();
     if (!silent) {
       showPeriodResult(
         'Data periode gagal dimuat',
@@ -1205,9 +1214,6 @@ async function loadMonths(silent, period, requestId, dashboardData) {
     daftarBulan = result.data;
     updateUndoPeriodButton(result.undoPeriod);
     pilihBulanSekarang();
-    if (ringkasanDimuat) {
-      renderFinancialReport();
-    }
     return true;
 
   }
@@ -1635,10 +1641,16 @@ function setTransactionsLoading(isLoading) {
     riwayatBody.classList.remove(
       'transaction-body-loading'
     );
+    reportRiwayatBody.classList.remove(
+      'transaction-body-loading'
+    );
     return;
   }
 
   riwayatBody.classList.add(
+    'transaction-body-loading'
+  );
+  reportRiwayatBody.classList.add(
     'transaction-body-loading'
   );
   riwayatBody.innerHTML = Array.from(
@@ -1658,8 +1670,107 @@ function setTransactionsLoading(isLoading) {
       `;
     }
   ).join('');
+  reportRiwayatBody.innerHTML = Array.from(
+    { length: 3 },
+    function() {
+      return `
+        <tr class="skeleton-row" aria-hidden="true">
+          <td><span></span></td>
+          <td><span></span></td>
+          <td><span></span></td>
+          <td><span class="skeleton-badge"></span></td>
+          <td><span></span></td>
+          <td><span></span></td>
+          <td><span></span></td>
+        </tr>
+      `;
+    }
+  ).join('');
   loadingRiwayat.style.display = 'none';
 
+}
+
+function setRecentActivityLoading(isLoading) {
+  if (!isLoading) {
+    return;
+  }
+
+  document.getElementById('recentActivityList').innerHTML = Array.from(
+    { length: 2 },
+    function() {
+      return `
+        <li class="recent-activity-skeleton" aria-hidden="true">
+          <div>
+            <span></span>
+            <span></span>
+          </div>
+          <span></span>
+        </li>
+      `;
+    }
+  ).join('');
+}
+
+function setMonthlyReportLoading(isLoading) {
+  const monthlySummary = document.getElementById('reportChart');
+  monthlySummary.classList.toggle('is-period-loading', isLoading);
+  if (!isLoading) {
+    return;
+  }
+
+  document.getElementById('monthlyReportBody').innerHTML = Array.from(
+    { length: 3 },
+    function() {
+      return `
+        <tr class="skeleton-row" aria-hidden="true">
+          <td><span></span></td>
+          <td><span></span></td>
+          <td><span></span></td>
+          <td><span></span></td>
+        </tr>
+      `;
+    }
+  ).join('');
+}
+
+function setPeriodDataLoading(isLoading) {
+  setSummaryLoading(isLoading);
+  setTransactionsLoading(isLoading);
+  if (!isLoading) {
+    setMonthlyReportLoading(false);
+    return;
+  }
+
+  document.getElementById('summaryStatus').textContent = 'Memuat...';
+  setRecentActivityLoading(true);
+  setMonthlyReportLoading(true);
+}
+
+function setPeriodDataLoadError() {
+  setPeriodDataLoading(false);
+  transaksiRingkasan = [];
+  document.getElementById('totalSaldo').textContent = '—';
+  document.getElementById('totalPemasukan').textContent = '—';
+  document.getElementById('totalPengeluaran').textContent = '—';
+  document.getElementById('balanceContext').textContent =
+    'Data periode gagal dimuat';
+  document.getElementById('summaryStatus').textContent =
+    'Gagal memuat data';
+  document.getElementById('recentActivityList').innerHTML =
+    '<li class="recent-activity-empty">Catatan terbaru gagal dimuat.</li>';
+  riwayatBody.innerHTML =
+    '<tr><td class="report-empty" colspan="8">Data periode gagal dimuat.</td></tr>';
+  reportRiwayatBody.innerHTML =
+    '<tr><td class="report-empty" colspan="7">Data periode gagal dimuat.</td></tr>';
+  document.getElementById('monthlyReportBody').innerHTML =
+    '<tr><td class="report-empty" colspan="4">Data periode gagal dimuat.</td></tr>';
+  loadingRiwayat.style.display = 'none';
+
+  const chart = document.getElementById('monthlyChart');
+  const context = chart.getContext('2d');
+  if (context) {
+    context.clearRect(0, 0, chart.width, chart.height);
+  }
 }
 
 
