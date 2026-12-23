@@ -975,11 +975,42 @@ async function refreshPeriodViews(preferredPeriod) {
 async function loadCurrentPeriodData(silent) {
   const requestId = ++periodViewRequestId;
   const period = selectedPeriod;
-  const results = await Promise.all([
-    loadMonths(silent, period, requestId),
-    loadRingkasan(period, requestId)
-  ]);
-  return requestId !== periodViewRequestId || results.every(Boolean);
+  try {
+    const response = await fetch(
+      API_URL + '?action=dashboard&period=' + encodeURIComponent(period)
+    );
+    const result = await bacaResponseJSON(response);
+    if (requestId !== periodViewRequestId || period !== selectedPeriod) {
+      return true;
+    }
+    if (
+      !result.success ||
+      !result.data ||
+      !Array.isArray(result.data.months) ||
+      !result.data.summary
+    ) {
+      throw new Error(result.message || 'Data dashboard tidak valid.');
+    }
+
+    const results = await Promise.all([
+      loadMonths(silent, period, requestId, result.data),
+      loadRingkasan(period, requestId, result.data.summary)
+    ]);
+    return requestId !== periodViewRequestId || results.every(Boolean);
+  } catch (error) {
+    if (requestId !== periodViewRequestId || period !== selectedPeriod) {
+      return true;
+    }
+    console.error(error);
+    if (!silent) {
+      showPeriodResult(
+        'Data periode gagal dimuat',
+        'Gagal mengambil data Google Sheets: ' + error.message,
+        true
+      );
+    }
+    return false;
+  }
 }
 
 async function executePeriodAction(action, treasurerName) {
@@ -1110,19 +1141,25 @@ async function executePeriodAction(action, treasurerName) {
    AMBIL DAFTAR BULAN
 ========================================= */
 
-async function loadMonths(silent, period, requestId) {
+async function loadMonths(silent, period, requestId, dashboardData) {
 
   try {
 
-    const response =
-      await fetch(
+    let result;
+    if (dashboardData) {
+      result = {
+        success: true,
+        data: dashboardData.months,
+        undoPeriod: dashboardData.summary.undoPeriod
+      };
+    } else {
+      const response = await fetch(
         API_URL +
         '?action=months&period=' +
         encodeURIComponent(period)
       );
-
-    const result =
-      await bacaResponseJSON(response);
+      result = await bacaResponseJSON(response);
+    }
 
     if (requestId !== periodViewRequestId || period !== selectedPeriod) {
       return true;
@@ -1200,7 +1237,7 @@ async function loadMonths(silent, period, requestId) {
    LOAD RINGKASAN SELURUH PERIODE
 ========================================= */
 
-async function loadRingkasan(period, requestId) {
+async function loadRingkasan(period, requestId, summaryData) {
 
   const summaryStatus =
     document.getElementById('summaryStatus');
@@ -1213,14 +1250,19 @@ async function loadRingkasan(period, requestId) {
 
     summaryStatus.textContent = 'Memuat...';
 
-    const response =
-      await fetch(
+    let result;
+    if (summaryData) {
+      result = {
+        success: true,
+        data: summaryData
+      };
+    } else {
+      const response = await fetch(
         API_URL + '?action=ringkasan&period=' +
         encodeURIComponent(period)
       );
-
-    const result =
-      await bacaResponseJSON(response);
+      result = await bacaResponseJSON(response);
+    }
 
     if (requestId !== periodViewRequestId || period !== selectedPeriod) {
       return true;

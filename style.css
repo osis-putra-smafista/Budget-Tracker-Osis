@@ -14,6 +14,9 @@
   --green: #11845b;
   --red: #c23b4a;
   --shadow: 0 2px 10px rgba(16, 42, 67, 0.05);
+  --sticky-tabs-top: 12px;
+  --sticky-tabs-height: 56px;
+  --sticky-sidebar-gap: 16px;
 }
 
 body[data-theme="dark"] {
@@ -302,7 +305,7 @@ body,
 .section-tabs {
   isolation: isolate;
   position: sticky;
-  top: 0;
+  top: var(--sticky-tabs-top);
   z-index: 50;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -352,7 +355,11 @@ body[data-theme="dark"] .section-tabs::before {
 
 .dashboard-sidebar {
   position: sticky;
-  top: 16px;
+  top: calc(
+    var(--sticky-tabs-top) +
+    var(--sticky-tabs-height) +
+    var(--sticky-sidebar-gap)
+  );
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -2042,6 +2049,11 @@ td [data-edit-field] {
 
 @media (max-width: 700px) {
 
+  :root {
+    --sticky-tabs-top: calc(8px + env(safe-area-inset-top));
+    --sticky-tabs-height: 52px;
+  }
+
   .header-content {
     display: grid;
     grid-template-columns: 54px minmax(0, 1fr);
@@ -2192,7 +2204,7 @@ td [data-edit-field] {
 
   .section-tabs {
     position: sticky;
-    top: 0;
+    top: var(--sticky-tabs-top);
     z-index: 50;
     gap: 3px;
     margin-bottom: 16px;
