@@ -109,15 +109,19 @@ tidak hanya bergantung pada tampilan browser.
 
 Riwayat transaksi dapat diedit langsung pada barisnya. Setiap periode OSIS
 disimpan pada tab Google Sheets terpisah; pemilih periode di header membuka
-arsip lama tanpa mencampur ringkasan atau transaksi. Pada penggunaan pertama,
-tab yang sudah ada bernama `Keuangan` dipetakan sebagai periode `2026/2027`.
+arsip lama tanpa mencampur ringkasan atau transaksi. Tab awal periode
+`2026/2027` bernama `Keuangan 2026-2027` (label periode memakai garis miring,
+sedangkan nama tab memakai tanda hubung). Bila instalasi lama masih memakai
+`Keuangan` dan nama tujuan belum ada, Apps Script mengganti nama tab tersebut
+saat memuat daftar periode. Jika kedua tab sudah ada, Apps Script berhenti agar
+tidak salah memilih data.
 Tombol **Buat periode OSIS berikutnya** mempertahankan tab lama, membuat tab
 baru (contoh: `Keuangan 2027-2028`) dengan template, lalu memilih periode baru.
-Tab baru hanya berisi bulan kalender saat tombol ditekan; bulan berikutnya
-dibuat otomatis ketika waktunya tiba. Saldo kas akhir periode sebelumnya
-diteruskan sebagai saldo awal periode baru dan tidak dihitung ulang sebagai
-pemasukan. Jangan mengganti nama tab periode secara
-manual. Pengaturan tema dan nama penginput otomatis hanya tersimpan di
+Tab baru memiliki tiga baris judul dan panduan di atas template bulan. Tab baru
+hanya berisi bulan kalender saat tombol ditekan; bulan berikutnya dibuat
+otomatis ketika waktunya tiba. Saldo kas akhir periode sebelumnya diteruskan
+sebagai saldo awal periode baru dan tidak dihitung ulang sebagai pemasukan.
+Jangan mengganti nama tab periode secara manual. Pengaturan tema dan nama penginput otomatis hanya tersimpan di
 localStorage perangkat/browser pengguna. Halaman Pengaturan dibuka dari tab
 utama aplikasi dan menampilkan semua preferensi serta kontrol periode dalam
 kartu-kartu terpisah, bukan di sidebar laporan.

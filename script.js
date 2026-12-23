@@ -1817,9 +1817,16 @@ window.addEventListener('resize', function() {
 
 function showSection(section) {
   const wasHidden = section.hidden;
+  const activeTabIndex = section === sectionLaporan
+    ? 0
+    : section === sectionKelolaData
+      ? 1
+      : 2;
   sectionLaporan.hidden = section !== sectionLaporan;
   sectionKelolaData.hidden = section !== sectionKelolaData;
   sectionSettings.hidden = section !== sectionSettings;
+  document.querySelector('.section-tabs').dataset.activeTab =
+    String(activeTabIndex);
 
   if (wasHidden) {
     section.classList.remove('is-entering');
