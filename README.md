@@ -122,10 +122,12 @@ Sebelum pembuatan, pengguna mengisi nama Bendahara OSIS yang ditampilkan pada
 baris pembuat tab; nama ini bukan perubahan catatan transaksi dan tidak masuk
 ke Catatan Terbaru. Tiga baris judul/panduan dibekukan di bagian atas; lebar
 kolom menyesuaikan isi transaksi, bukan catatan panduan yang digabung di baris
-ketiga. Tab baru hanya berisi bulan kalender saat tombol ditekan; bulan
-berikutnya dibuat otomatis ketika waktunya tiba. Saldo kas akhir periode
-sebelumnya diteruskan sebagai saldo awal periode baru dan tidak dihitung ulang
-sebagai pemasukan.
+ketiga. Saat daftar periode dimuat, format catatan baris ketiga diseragamkan
+pada semua periode aktif; periode lama yang belum memiliki tiga baris metadata
+akan dimigrasikan tanpa menghapus catatan transaksinya. Tab baru hanya berisi
+bulan kalender saat tombol ditekan; bulan berikutnya dibuat otomatis ketika
+waktunya tiba. Saldo kas akhir periode sebelumnya diteruskan sebagai saldo
+awal periode baru dan tidak dihitung ulang sebagai pemasukan.
 Tombol **Unduh laporan** meminta periode yang ingin diambil dan membuat
 workbook `.xlsx` yang hanya berisi tab periode tersebut, termasuk isi dan
 format spreadsheet-nya; tab periode lain tidak disertakan.
@@ -465,6 +467,12 @@ Di Cloudflare Dashboard buka **Workers & Pages** → project → **Settings** �
 password terpisah yang diverifikasi oleh Cloudflare Function; memperbarui URL
 Apps Script tidak otomatis mengatur password ini. Jangan membagikan atau
 menyimpan nilai password di repository.
+
+Ekspor Excel membuat salinan sementara satu tab dan memindahkannya ke sampah
+setelah ekspor. Setelah memperbarui `code.gs`, jalankan fungsi
+`otorisasiEksporExcel` sekali dari editor Apps Script dan setujui izin Google
+Drive yang diminta. Lalu redeploy Web App Apps Script agar ekspor dapat
+membersihkan file sementara.
 
 Setelah menyimpan atau mengubah variable, lakukan **redeploy** deployment
 Cloudflare Pages. Jika hanya `API_URL` yang pernah dibuat, ganti dengan nama
