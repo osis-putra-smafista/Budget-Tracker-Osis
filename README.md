@@ -86,7 +86,7 @@ Project ini dibuat untuk:
 | Fitur                 | Deskripsi                                   |
 | --------------------- | ------------------------------------------- |
 | 📊 Laporan Keuangan   | Ringkasan saldo, grafik, dan rekap per bulan |
-| ⬇️ Unduh Laporan      | Mengunduh CSV dari satu periode OSIS yang dipilih |
+| ⬇️ Unduh Laporan      | Mengunduh workbook Excel berisi satu tab periode OSIS yang dipilih |
 | 🕒 Catatan Terbaru    | Menampilkan dua perubahan terakhir pada catatan berdasarkan waktu input, edit, atau hapus |
 | 🔐 Kelola Data        | Akses tambah/edit/hapus transaksi dengan password |
 | 📅 Filter Bulan       | Menampilkan transaksi berdasarkan bulan     |
@@ -119,14 +119,16 @@ tidak salah memilih data.
 Tombol **Buat periode OSIS berikutnya** mempertahankan tab lama, membuat tab
 baru (contoh: `Keuangan 2027-2028`) dengan template, lalu memilih periode baru.
 Sebelum pembuatan, pengguna mengisi nama Bendahara OSIS yang ditampilkan pada
-baris pembuat tab. Tiga baris judul/panduan dibekukan di bagian atas; lebar
-kolom menyesuaikan isi ketika periode dimuat atau transaksi ditambah, diedit,
-dan dihapus. Tab baru hanya berisi bulan kalender saat tombol ditekan; bulan
+baris pembuat tab; nama ini bukan perubahan catatan transaksi dan tidak masuk
+ke Catatan Terbaru. Tiga baris judul/panduan dibekukan di bagian atas; lebar
+kolom menyesuaikan isi transaksi, bukan catatan panduan yang digabung di baris
+ketiga. Tab baru hanya berisi bulan kalender saat tombol ditekan; bulan
 berikutnya dibuat otomatis ketika waktunya tiba. Saldo kas akhir periode
 sebelumnya diteruskan sebagai saldo awal periode baru dan tidak dihitung ulang
 sebagai pemasukan.
-Tombol **Unduh laporan** meminta periode yang ingin diambil dan membuat CSV
-hanya dari tab periode tersebut; data periode lain tidak disertakan.
+Tombol **Unduh laporan** meminta periode yang ingin diambil dan membuat
+workbook `.xlsx` yang hanya berisi tab periode tersebut, termasuk isi dan
+format spreadsheet-nya; tab periode lain tidak disertakan.
 Jangan mengganti nama tab periode secara manual. Pengaturan tema dan nama penginput otomatis hanya tersimpan di
 localStorage perangkat/browser pengguna. Halaman Pengaturan dibuka dari tab
 utama aplikasi dan menampilkan semua preferensi serta kontrol periode dalam

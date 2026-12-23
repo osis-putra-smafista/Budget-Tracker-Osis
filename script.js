@@ -327,11 +327,11 @@ document.getElementById('btnDownloadReport').addEventListener('click', function(
   }
   downloadReportMessage.textContent =
     daftarPeriode.length
-      ? 'Pilih periode. File hanya berisi data dari tab periode yang dipilih.'
+      ? 'Pilih periode untuk mengunduh file Excel yang hanya berisi tab tersebut.'
       : 'Daftar periode belum tersedia. Periksa koneksi lalu muat ulang halaman.';
   downloadReportPeriod.disabled = daftarPeriode.length === 0;
   downloadReportConfirm.disabled = daftarPeriode.length === 0;
-  downloadReportConfirm.textContent = 'Unduh CSV';
+  downloadReportConfirm.textContent = 'Unduh Excel';
   downloadDialogPreviousFocus = document.activeElement;
   downloadReportOverlay.hidden = false;
   downloadReportDialog.focus();
@@ -412,23 +412,27 @@ async function downloadSelectedPeriod() {
       API_URL + '?action=export&period=' + encodeURIComponent(period)
     );
     const result = await bacaResponseJSON(response);
-    if (!result.success || result.period !== period || !Array.isArray(result.rows)) {
-      throw new Error(result.message || 'Data ekspor periode tidak valid.');
+    if (
+      !result.success ||
+      result.period !== period ||
+      typeof result.fileBase64 !== 'string' ||
+      !result.fileBase64
+    ) {
+      throw new Error(result.message || 'File Excel periode tidak valid.');
     }
 
-    const csv = result.rows.map(function(row) {
-      if (!Array.isArray(row)) {
-        throw new Error('Format baris ekspor tidak valid.');
-      }
-      return row.map(formatCsvCell).join(',');
-    }).join('\r\n');
-    const blob = new Blob(['\uFEFF' + csv], {
-      type: 'text/csv;charset=utf-8'
+    const binary = atob(result.fileBase64);
+    const bytes = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index += 1) {
+      bytes[index] = binary.charCodeAt(index);
+    }
+    const blob = new Blob([bytes], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
     });
     const objectUrl = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = objectUrl;
-    link.download = 'Laporan-Keuangan-' + period.replace('/', '-') + '.csv';
+    link.download = 'Laporan-Keuangan-' + period.replace('/', '-') + '.xlsx';
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -436,7 +440,7 @@ async function downloadSelectedPeriod() {
       URL.revokeObjectURL(objectUrl);
     }, 1000);
     downloadReportMessage.textContent =
-      'File laporan periode ' + period + ' berhasil disiapkan.';
+      'File Excel laporan periode ' + period + ' berhasil diunduh.';
     downloadReportConfirm.textContent = 'Unduh lagi';
   } catch (error) {
     console.error(error);
@@ -449,14 +453,6 @@ async function downloadSelectedPeriod() {
     downloadReportCancel.disabled = false;
     downloadReportPeriod.disabled = false;
   }
-}
-
-function formatCsvCell(value) {
-  let text = value === null || value === undefined ? '' : String(value);
-  if (/^[\t\r\n ]*[=+\-@]/.test(text)) {
-    text = "'" + text;
-  }
-  return '"' + text.replace(/"/g, '""') + '"';
 }
 
 dashboardNav.addEventListener('keydown', function(event) {
