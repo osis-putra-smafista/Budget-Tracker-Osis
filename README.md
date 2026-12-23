@@ -468,11 +468,12 @@ password terpisah yang diverifikasi oleh Cloudflare Function; memperbarui URL
 Apps Script tidak otomatis mengatur password ini. Jangan membagikan atau
 menyimpan nilai password di repository.
 
-Ekspor Excel membuat salinan sementara satu tab dan memindahkannya ke sampah
-setelah ekspor. Setelah memperbarui `code.gs`, jalankan fungsi
-`otorisasiEksporExcel` sekali dari editor Apps Script dan setujui izin Google
-Drive yang diminta. Lalu redeploy Web App Apps Script agar ekspor dapat
-membersihkan file sementara.
+Ekspor Excel membuat salinan sementara satu tab dan menghapusnya setelah
+ekspor. Tambahkan scope dari `Assets database/appsscript.json` ke `oauthScopes`
+di manifest project Apps Script; jika manifest sudah ada, pertahankan setelan
+lain dan gabungkan scope-nya. Simpan, jalankan `otorisasiEksporExcel` dari
+editor Apps Script, lalu setujui izin yang diminta. Terakhir, redeploy Web App
+Apps Script.
 
 Setelah menyimpan atau mengubah variable, lakukan **redeploy** deployment
 Cloudflare Pages. Jika hanya `API_URL` yang pernah dibuat, ganti dengan nama
