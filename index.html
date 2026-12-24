@@ -65,6 +65,14 @@
   >
 
   <link
+    rel="preload"
+    as="image"
+    href="assets/logo_OSIS_SMAFISTA.webp"
+    type="image/webp"
+    fetchpriority="high"
+  >
+
+  <link
     rel="stylesheet"
     href="style.css"
   >
@@ -83,10 +91,19 @@
     <div class="header-content">
 
       <div class="logo">
-        <img
-          src="assets/logo_OSIS_SMAFISTA.png"
-          alt="Logo OSIS SMA Al-Fityan"
-        >
+        <picture>
+          <source
+            srcset="assets/logo_OSIS_SMAFISTA.webp"
+            type="image/webp"
+          >
+          <img
+            src="assets/logo_OSIS_SMAFISTA.png"
+            alt="Logo OSIS SMA Al-Fityan"
+            width="156"
+            height="154"
+            fetchpriority="high"
+          >
+        </picture>
       </div>
 
       <div>
@@ -843,7 +860,7 @@
 
 
 
-  <script src="script.js"></script>
+  <script src="script.js" defer></script>
 
 </body>
 

@@ -919,12 +919,26 @@ function getNextPeriodLabel() {
 }
 
 async function loadPeriods(preferredPeriod, silent) {
-  periodViewRequestId += 1;
+  const requestId = ++periodViewRequestId;
+  setPeriodDataLoading(true);
   try {
-    const response = await fetch(API_URL + '?action=periods');
+    const bootstrapUrl = preferredPeriod
+      ? API_URL + '?action=bootstrap&period=' + encodeURIComponent(preferredPeriod)
+      : API_URL + '?action=bootstrap';
+    const response = await fetch(bootstrapUrl);
     const result = await bacaResponseJSON(response);
-    if (!result.success || !Array.isArray(result.data) || !result.data.length) {
-      throw new Error(result.message || 'Daftar periode OSIS tidak valid.');
+    if (requestId !== periodViewRequestId) {
+      return true;
+    }
+    if (
+      !result.success ||
+      !Array.isArray(result.data) ||
+      !result.data.length ||
+      !result.dashboard ||
+      !Array.isArray(result.dashboard.months) ||
+      !result.dashboard.summary
+    ) {
+      throw new Error(result.message || 'Data awal aplikasi tidak valid.');
     }
 
     daftarPeriode = result.data;
@@ -947,7 +961,19 @@ async function loadPeriods(preferredPeriod, silent) {
     periodSelect.value = selectedPeriod;
     updatePeriodLabel(selectedPeriod);
 
-    const synchronized = await loadCurrentPeriodData(true);
+    const results = await Promise.all([
+      loadMonths(silent, period, requestId, result.dashboard),
+      loadRingkasan(period, requestId, result.dashboard.summary)
+    ]);
+    if (requestId !== periodViewRequestId) {
+      return true;
+    }
+    const synchronized = results.every(Boolean);
+    if (synchronized) {
+      setPeriodDataLoading(false);
+    } else {
+      setPeriodDataLoadError();
+    }
     if (!synchronized && !silent) {
       const message =
         'Sebagian data periode gagal dimuat. Periksa koneksi, lalu muat ulang halaman.';
@@ -957,9 +983,13 @@ async function loadPeriods(preferredPeriod, silent) {
     }
     return synchronized;
   } catch (error) {
+    if (requestId !== periodViewRequestId) {
+      return true;
+    }
     console.error(error);
+    setPeriodDataLoadError();
     if (!silent) {
-      const message = 'Gagal mengambil daftar periode OSIS: ' + error.message;
+      const message = 'Gagal mengambil data awal aplikasi: ' + error.message;
       document.getElementById('summaryStatus').textContent =
         'Gagal memuat periode OSIS';
       showPeriodResult('Periode gagal dimuat', message, true);
