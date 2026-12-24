@@ -1,0 +1,18 @@
+# Budget Tracker OSIS
+
+> Aplikasi web untuk mencatat dan memantau pemasukan serta pengeluaran OSIS SMA Al-Fityan School Tangerang. Data tersimpan di Google Sheets melalui Google Apps Script.
+
+Base URL: https://budget-tracker-osisputrasmafista.pages.dev/
+
+Pengurus OSIS memakai aplikasi ini untuk melihat saldo kas, laporan bulanan, grafik arus kas, dan riwayat transaksi pada periode kepengurusan yang dipilih. Penambahan, pengubahan, dan penghapusan catatan hanya tersedia di area Kelola Data.
+
+## Halaman
+
+- [Beranda](https://budget-tracker-osisputrasmafista.pages.dev/): Laporan keuangan, grafik arus kas, dan riwayat transaksi.
+- [Panduan aplikasi](https://budget-tracker-osisputrasmafista.pages.dev/panduan.md): Ringkasan bagian aplikasi dan cara membaca laporan.
+
+## Dokumen untuk agen
+
+- [Peta situs untuk model bahasa](https://budget-tracker-osisputrasmafista.pages.dev/llms.txt): Berkas ini, berisi ringkasan dan tautan utama.
+- [Katalog ARD](https://budget-tracker-osisputrasmafista.pages.dev/.well-known/ard.json): Manifest penemuan sumber daya agen.
+- [Katalog AI](https://budget-tracker-osisputrasmafista.pages.dev/.well-known/ai-catalog.json): Salinan manifest yang sama pada jalur katalog AI.

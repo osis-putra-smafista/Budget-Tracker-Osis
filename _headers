@@ -1,0 +1,16 @@
+/robots.txt
+  Content-Type: text/plain; charset=utf-8
+
+/llms.txt
+  Content-Type: text/markdown; charset=utf-8
+
+/panduan.md
+  Content-Type: text/markdown; charset=utf-8
+
+/.well-known/ard.json
+  Content-Type: application/ai-catalog+json
+  Access-Control-Allow-Origin: *
+
+/.well-known/ai-catalog.json
+  Content-Type: application/ai-catalog+json
+  Access-Control-Allow-Origin: *

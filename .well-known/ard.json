@@ -1,0 +1,56 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "Budget Tracker OSIS",
+    "identifier": "https://budget-tracker-osisputrasmafista.pages.dev",
+    "documentationUrl": "https://budget-tracker-osisputrasmafista.pages.dev/panduan.md"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:budget-tracker-osisputrasmafista.pages.dev:budget-tracker",
+      "displayName": "Budget Tracker OSIS",
+      "description": "Aplikasi pencatatan pemasukan dan pengeluaran OSIS SMA Al-Fityan School Tangerang, dengan saldo kas, laporan bulanan, dan riwayat transaksi.",
+      "type": "text/html",
+      "url": "https://budget-tracker-osisputrasmafista.pages.dev/",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-24T00:00:00Z",
+      "representativeQueries": [
+        "Bagaimana saldo kas OSIS SMA Al-Fityan periode ini?",
+        "Lihat laporan pemasukan dan pengeluaran OSIS",
+        "Di mana riwayat transaksi OSIS SMA Al-Fityan?"
+      ],
+      "tags": [
+        "osis",
+        "keuangan",
+        "laporan",
+        "budget-tracker"
+      ],
+      "publisher": {
+        "identifier": "https://budget-tracker-osisputrasmafista.pages.dev",
+        "displayName": "OSIS SMA Al-Fityan School Tangerang"
+      }
+    },
+    {
+      "identifier": "urn:air:budget-tracker-osisputrasmafista.pages.dev:panduan",
+      "displayName": "Panduan Budget Tracker OSIS",
+      "description": "Ringkasan bagian aplikasi dan cara membaca laporan keuangan OSIS.",
+      "type": "text/markdown",
+      "url": "https://budget-tracker-osisputrasmafista.pages.dev/panduan.md",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-24T00:00:00Z",
+      "representativeQueries": [
+        "Cara membaca laporan keuangan OSIS",
+        "Panduan Budget Tracker OSIS SMA Al-Fityan"
+      ],
+      "tags": [
+        "panduan",
+        "osis",
+        "dokumentasi"
+      ],
+      "publisher": {
+        "identifier": "https://budget-tracker-osisputrasmafista.pages.dev",
+        "displayName": "OSIS SMA Al-Fityan School Tangerang"
+      }
+    }
+  ]
+}

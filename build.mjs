@@ -13,7 +13,11 @@ await mkdir('dist', {
 for (const file of [
   'index.html',
   'style.css',
-  'script.js'
+  'script.js',
+  'robots.txt',
+  'llms.txt',
+  'panduan.md',
+  '_headers'
 ]) {
   await cp(
     file,
@@ -25,6 +29,15 @@ for (const file of [
 await cp(
   'assets',
   'dist/assets',
+  {
+    recursive: true
+  }
+);
+
+
+await cp(
+  '.well-known',
+  'dist/.well-known',
   {
     recursive: true
   }
